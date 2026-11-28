@@ -638,6 +638,7 @@ $us: '.create-box.personnage-bubble.personnage-user-box';
 .theme-gelee.theme-gelee {
     --bulle-ia-text: #ffffff; --bulle-ia-border: #ff7eb6; --bulle-pastille-ia: #eb5096; --bulle-ia-icone: #ffffff; --bulle-trait: 2px;
     --bulle-user-text: #05423b; --bulle-user-border: #4fd8c4; --bulle-pastille-user: #28beaf; --bulle-user-icone: #05423b;
+    --bulle-ia-action: #4a0a2c; --bulle-user-action: #9c1566;
     #{$ia}, #{$us} { border-width: 0; border-radius: 26px; }
     #{$ia} { background: linear-gradient(180deg, rgba(255, 150, 200, 0.9), rgba(235, 80, 150, 0.85)); box-shadow: inset 0 6px 8px rgba(255, 255, 255, 0.55), inset 0 -6px 10px rgba(150, 0, 80, 0.35), 0 4px 10px rgba(0, 0, 0, 0.3); }
     #{$us} { background: linear-gradient(180deg, rgba(120, 240, 225, 0.9), rgba(40, 190, 175, 0.85)); box-shadow: inset 0 6px 8px rgba(255, 255, 255, 0.55), inset 0 -6px 10px rgba(0, 90, 80, 0.35), 0 4px 10px rgba(0, 0, 0, 0.3); }
@@ -688,3 +689,314 @@ $us: '.create-box.personnage-bubble.personnage-user-box';
     #{$us} { background: linear-gradient(180deg, rgba(235, 205, 90, 0.95), rgba(150, 110, 20, 0.9)); box-shadow: inset 0 3px 4px rgba(255, 255, 255, 0.6), inset 0 -4px 6px rgba(80, 50, 0, 0.5), 0 0 0 3px rgba(212, 179, 74, 0.4); }
     #{$ia}::before, #{$us}::before, #{$ia}::after, #{$us}::after { content: none; }
 }
+/* src/styles/base/_17-chat-bulles.scss */
+// Pastilles : moitié intérieure transparente, moitié extérieure de la couleur du bord de la bulle.
+.personnage-salutation-box {
+    --pastille: color-mix(in srgb, var(--bulle-ia-bg) 70%, transparent);
+    --pastille-haut: var(--pastille);
+}
+.personnage-user-box {
+    --pastille: color-mix(in srgb, var(--bulle-user-bg) 70%, transparent);
+    --pastille-haut: var(--pastille);
+}
+
+// Thèmes à fond particulier : --pastille = bord bas, --pastille-haut = bord haut.
+.theme-gelee {
+    .personnage-salutation-box { --pastille: rgba(205, 51, 125, 0.9); --pastille-haut: rgba(255, 185, 218, 0.93); }
+    .personnage-user-box { --pastille: rgba(26, 154, 141, 0.9); --pastille-haut: rgba(170, 246, 237, 0.93); }
+}
+.theme-givre {
+    .personnage-salutation-box { --pastille: rgba(65, 129, 200, 0.62); --pastille-haut: rgba(143, 211, 255, 0.55); }
+    .personnage-user-box { --pastille: rgba(180, 199, 218, 0.6); --pastille-haut: rgba(255, 255, 255, 0.6); }
+}
+.theme-verre-translucide {
+    .personnage-salutation-box { --pastille: rgba(255, 255, 255, 0.14); --pastille-haut: var(--pastille); }
+    .personnage-user-box { --pastille: rgba(80, 170, 255, 0.35); --pastille-haut: var(--pastille); }
+}
+.theme-onde-vapeur {
+    .personnage-salutation-box { --pastille: #230f46; --pastille-haut: #230f46; }
+    .personnage-user-box { --pastille: #0f2346; --pastille-haut: #0f2346; }
+}
+.theme-vert-encapsule {
+    .personnage-salutation-box { --pastille: rgba(20, 120, 80, 0.9); --pastille-haut: rgba(90, 220, 150, 0.9); }
+    .personnage-user-box { --pastille: rgba(150, 110, 20, 0.9); --pastille-haut: rgba(235, 205, 90, 0.95); }
+}
+
+.personnage-bubble .personnage-bubble-action-btn:not(.personnage-bubble-text-btn) {
+    background: linear-gradient(to bottom, transparent 50%, var(--pastille) 50%) !important;
+    box-shadow: none;
+    opacity: 1;
+
+    &::after {
+        border: 1px solid var(--champ-border-color);
+        clip-path: inset(50% 0 0 0);
+    }
+}
+
+.personnage-bubble .personnage-bubble-voix-haut.personnage-bubble-action-btn:not(.personnage-bubble-text-btn) {
+    background: linear-gradient(to top, transparent 50%, var(--pastille-haut) 50%) !important;
+
+    &::after {
+        clip-path: inset(0 0 50% 0);
+    }
+}
+
+.theme-gelee {
+    .personnage-salutation-box { --pastille: #cd337d; --pastille-haut: #ffb9da; }
+    .personnage-user-box { --pastille: #1a9a8d; --pastille-haut: #aaf6ed; }
+}
+/* src/styles/base/_17-chat-bulles.scss */
+// Pastilles opaques pour les autres thèmes : le bord de la bulle ne se voit plus à travers.
+.theme-cyberpunk, .theme-dentelle, .theme-gothique, .theme-laiton, .theme-relief-doux, .theme-givre, .theme-verre-translucide {
+    .personnage-salutation-box { --pastille: var(--bulle-pastille-ia); --pastille-haut: var(--bulle-pastille-ia); }
+    .personnage-user-box { --pastille: var(--bulle-pastille-user); --pastille-haut: var(--bulle-pastille-user); }
+}
+/* src/styles/base/_17-chat-bulles.scss */
+.forme-bulle { display: none; }
+
+.theme-dentelle.theme-dentelle {
+    .create-box.personnage-bubble.personnage-bubble {
+        background: transparent !important;
+        border: 0 !important;
+        outline: none !important;
+        box-shadow: none !important;
+        isolation: isolate;
+    }
+    .forme-bulle {
+        display: block;
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        overflow: visible;
+        z-index: -1;
+        pointer-events: none;
+        stroke-width: 1px;
+    }
+    .personnage-salutation-box .forme-bulle { fill: var(--bulle-ia-bg); stroke: var(--bulle-ia-border); }
+    .personnage-user-box .forme-bulle { fill: var(--bulle-user-bg); stroke: var(--bulle-user-border); }
+    .personnage-bubble-actions { left: 30px !important; }
+    .personnage-bubble-voix-haut { left: 30px; }
+    .personnage-bubble .personnage-bubble-action-btn.personnage-bubble-action-btn:not(.personnage-bubble-text-btn) {
+        background: transparent !important;
+        &::after { content: none; }
+    }
+}
+
+// Forme d'une seule pièce pour les autres thèmes.
+.theme-cyberpunk, .theme-gothique, .theme-givre, .theme-laiton, .theme-relief-doux, .theme-verre-translucide {
+    &.theme-cyberpunk, &.theme-gothique, &.theme-givre, &.theme-laiton, &.theme-relief-doux, &.theme-verre-translucide {
+        .create-box.personnage-bubble.personnage-bubble {
+            background: transparent !important;
+            border: 0 !important;
+            box-shadow: none !important;
+            backdrop-filter: none;
+            -webkit-backdrop-filter: none;
+            isolation: isolate;
+        }
+        .forme-bulle {
+            display: block;
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            overflow: visible;
+            z-index: -1;
+            pointer-events: none;
+            stroke-width: 1px;
+        }
+        .personnage-salutation-box .forme-bulle { fill: var(--bulle-ia-bg); stroke: var(--bulle-ia-border); }
+        .personnage-user-box .forme-bulle { fill: var(--bulle-user-bg); stroke: var(--bulle-user-border); }
+        .personnage-bubble-actions { left: 30px !important; }
+        .personnage-bubble-voix-haut { left: 30px; }
+        .personnage-bubble .personnage-bubble-action-btn.personnage-bubble-action-btn:not(.personnage-bubble-text-btn) {
+            background: transparent !important;
+            &::after { content: none; }
+        }
+    }
+}
+
+// Réglages particuliers
+.theme-cyberpunk .personnage-salutation-box .forme-bulle { filter: drop-shadow(0 0 4px #00e5ff); }
+.theme-cyberpunk .personnage-user-box .forme-bulle { filter: drop-shadow(0 0 4px #ff2bd6); }
+.theme-laiton.theme-laiton .forme-bulle { stroke-width: 3px; }
+.theme-relief-doux.theme-relief-doux .forme-bulle { filter: drop-shadow(5px 5px 6px rgba(0, 0, 0, 0.35)); }
+.theme-givre.theme-givre {
+    .personnage-salutation-box .forme-bulle { fill: rgba(65, 135, 205, 0.65); }
+    .personnage-user-box .forme-bulle { fill: rgba(200, 215, 230, 0.65); }
+}
+.theme-verre-translucide.theme-verre-translucide {
+    .personnage-salutation-box .forme-bulle { fill: rgba(255, 255, 255, 0.14); }
+    .personnage-user-box .forme-bulle { fill: rgba(80, 170, 255, 0.35); }
+}
+// Onde vapeur et vert encapsulé passent aussi à la forme d'une seule pièce.
+.theme-onde-vapeur.theme-onde-vapeur, .theme-vert-encapsule.theme-vert-encapsule {
+    .create-box.personnage-bubble.personnage-bubble {
+        background: transparent !important;
+        border: 0 !important;
+        box-shadow: none !important;
+        isolation: isolate;
+        &::after { content: none; }
+    }
+    .forme-bulle {
+        display: block;
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        overflow: visible;
+        z-index: -1;
+        pointer-events: none;
+        stroke-width: 2px;
+    }
+    .personnage-bubble-actions { left: 30px !important; }
+    .personnage-bubble-voix-haut { left: 30px; }
+    .personnage-bubble .personnage-bubble-action-btn.personnage-bubble-action-btn:not(.personnage-bubble-text-btn) {
+        background: transparent !important;
+        &::after { content: none; }
+    }
+}
+.theme-onde-vapeur.theme-onde-vapeur {
+    .personnage-salutation-box .forme-bulle { fill: #230f46; stroke: #ff6ad5; }
+    .personnage-user-box .forme-bulle { fill: #0f2346; stroke: #3fe0f0; }
+}
+.theme-vert-encapsule.theme-vert-encapsule {
+    .personnage-salutation-box .forme-bulle { fill: #2a9a68; stroke: #d9ffe9; }
+    .personnage-user-box .forme-bulle { fill: #b88a1f; stroke: #fff3c4; }
+}
+
+// Transparence : plus le chiffre est petit, plus on voit le fond.
+.theme-cyberpunk, .theme-relief-doux, .theme-onde-vapeur, .theme-vert-encapsule {
+    .personnage-bubble .forme-bulle { fill-opacity: 0.65; }
+}
+
+// Verre : bulle utilisateur plus visible.
+.theme-verre-translucide.theme-verre-translucide.theme-verre-translucide .personnage-user-box .forme-bulle {
+    fill: rgba(80, 170, 255, 0.6);
+}
+
+// Verre translucide : fond de la bulle utilisateur.
+.theme-verre-translucide .personnage-bubble.personnage-user-box .forme-bulle path {
+    fill: rgba(30, 100, 185, 0.7) !important;
+    fill-opacity: 1 !important;
+}
+
+// Verre translucide : fond de la bulle de l'IA.
+.theme-verre-translucide .personnage-bubble.personnage-salutation-box .forme-bulle path {
+    fill: rgba(125, 140, 152, 0.7) !important;
+    fill-opacity: 1 !important;
+}
+
+// Bulle courte : assez large pour loger les trois icônes.
+.create-box.personnage-bubble.personnage-salutation-box:not(.personnage-typing),
+.create-box.personnage-bubble.personnage-user-box {
+    box-sizing: border-box;
+    min-width: 160px;
+}
+
+// Verre translucide : didascalies lisibles.
+.theme-verre-translucide.theme-verre-translucide {
+    --bulle-ia-action: #ffe9a8;
+    --bulle-user-action: #ffe9a8;
+}
+/* src/styles/base/_17-chat-bulles.scss */
+// Givre : un flocon à chaque coin.
+$flocon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M10 1V19M2.2 5.5L17.8 14.5M2.2 14.5L17.8 5.5' stroke='white' stroke-width='1.8' stroke-linecap='round'/%3E%3C/svg%3E");
+
+.theme-givre.theme-givre.theme-givre .create-box.personnage-bubble.personnage-bubble::after {
+    content: '';
+    position: absolute;
+    inset: -8px;
+    pointer-events: none;
+    -webkit-mask: none;
+    mask: none;
+    background: $flocon top left, $flocon top right, $flocon bottom left, $flocon bottom right;
+    background-size: 18px 18px;
+    background-repeat: no-repeat;
+    filter: drop-shadow(0 0 3px #8fd3ff);
+}
+
+// Laiton : un rivet à chaque coin.
+$rivet: radial-gradient(circle at 35% 35%, #fff3c4, #8a6420 60%, transparent 70%);
+
+.theme-laiton.theme-laiton.theme-laiton .create-box.personnage-bubble.personnage-bubble {
+    &::before {
+        content: '';
+        position: absolute;
+        inset: -5px;
+        width: auto;
+        height: auto;
+        border-radius: 0;
+        pointer-events: none;
+        -webkit-mask: none;
+        mask: none;
+        background: $rivet top left, $rivet top right, $rivet bottom left, $rivet bottom right;
+        background-size: 10px 10px;
+        background-repeat: no-repeat;
+    }
+    &::after { content: none; }
+}
+
+// Motifs aux quatre coins pour les cinq thèmes restants.
+.theme-gelee, .theme-verre-translucide, .theme-relief-doux, .theme-onde-vapeur, .theme-vert-encapsule {
+    .personnage-bubble .personnage-field-text::after {
+        content: '';
+        position: absolute;
+        inset: -8px;
+        pointer-events: none;
+        background-repeat: no-repeat;
+    }
+}
+
+// Gelée : une grosse bulle et une mini à chaque coin.
+$goutte: radial-gradient(circle at 35% 30%, #fff 12%, rgba(255, 255, 255, 0.45) 35%, rgba(255, 255, 255, 0.15) 60%, #fff 66%, transparent 71%);
+.theme-gelee .personnage-bubble .personnage-field-text::after {
+    background-image: $goutte, $goutte, $goutte, $goutte, $goutte, $goutte, $goutte, $goutte;
+    background-position: left top, right top, left bottom, right bottom,
+    left 15px top, right 15px top, left 15px bottom, right 15px bottom;
+    background-size: 14px 14px, 14px 14px, 14px 14px, 14px 14px, 7px 7px, 7px 7px, 7px 7px, 7px 7px;
+}
+
+// Verre : éclats de lumière.
+$eclat: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M10 0Q11 9 20 10Q11 11 10 20Q9 11 0 10Q9 9 10 0Z' fill='white'/%3E%3C/svg%3E");
+.theme-verre-translucide .personnage-bubble .personnage-field-text::after {
+    background-image: $eclat, $eclat, $eclat, $eclat;
+    background-position: left top, right top, left bottom, right bottom;
+    background-size: 20px 20px;
+    filter: drop-shadow(0 0 3px #fff);
+}
+
+// Relief doux : boutons bombés de la teinte de la bulle.
+$bouton: radial-gradient(circle at 35% 35%, #fff, var(--bouton) 40%, rgba(0, 0, 0, 0.35) 66%, transparent 71%);
+.theme-relief-doux {
+    .personnage-salutation-box { --bouton: #d9d2c8; }
+    .personnage-user-box { --bouton: #d8b58a; }
+    .personnage-bubble .personnage-field-text::after {
+        background-image: $bouton, $bouton, $bouton, $bouton;
+        background-position: left top, right top, left bottom, right bottom;
+        background-size: 15px 15px;
+    }
+}
+
+// Onde vapeur : étoiles néon roses et cyan.
+$rose: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M10 0L12 8L20 10L12 12L10 20L8 12L0 10L8 8Z' fill='%23ff6ad5'/%3E%3C/svg%3E");
+$cyan: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M10 0L12 8L20 10L12 12L10 20L8 12L0 10L8 8Z' fill='%233fe0f0'/%3E%3C/svg%3E");
+.theme-onde-vapeur .personnage-bubble .personnage-field-text::after {
+    background-image: $rose, $cyan, $cyan, $rose;
+    background-position: left top, right top, left bottom, right bottom;
+    background-size: 18px 18px;
+    filter: drop-shadow(0 0 3px #ff6ad5);
+}
+
+// Vert encapsulé : capsules dorées en biais.
+$capsule-a: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Crect x='1' y='6' width='18' height='8' rx='4' fill='%23e8c457' stroke='%23fff3c4' transform='rotate(-45 10 10)'/%3E%3C/svg%3E");
+$capsule-b: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Crect x='1' y='6' width='18' height='8' rx='4' fill='%23e8c457' stroke='%23fff3c4' transform='rotate(45 10 10)'/%3E%3C/svg%3E");
+.theme-vert-encapsule .personnage-bubble .personnage-field-text::after {
+    background-image: $capsule-a, $capsule-b, $capsule-b, $capsule-a;
+    background-position: left top, right top, left bottom, right bottom;
+    background-size: 18px 18px;
+}
+

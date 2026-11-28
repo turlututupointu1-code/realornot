@@ -2790,13 +2790,18 @@ def periode_traduction_courante():
 
 
 def load_quota_traduction():
+    # DeepL repart le 22 (periode_traduction_courante), Google au 1er du mois (moisGoogle).
     periode = periode_traduction_courante()
+    mois = datetime.now().strftime("%Y-%m")
+    quota = {}
     if os.path.exists(QUOTA_TRADUCTION_JSON_PATH):
         with open(QUOTA_TRADUCTION_JSON_PATH, "r", encoding="utf-8") as f:
             quota = json.load(f)
-        if quota.get("periode") == periode:
-            return quota
-    return {"periode": periode, "googleUtilise": 0, "deeplUtilise": 0}
+    if quota.get("periode") != periode:
+        quota.update(periode=periode, deeplUtilise=0)
+    if quota.get("moisGoogle") != mois:
+        quota.update(moisGoogle=mois, googleUtilise=0)
+    return quota
 
 
 def save_quota_traduction(quota):
@@ -2949,10 +2954,43 @@ def traduire_texte_reference(texte, code_langue):
     # charger_texte_reference retombera de toute façon sur le .fr.txt tant
     # que le fichier traduit n'existe pas, mais ici on en a besoin pour
     # pouvoir quand même écrire un fichier (voir regenerer_traductions_reference_si_besoin).
-    return traduit if traduit is not None else texte
+    return traduit  # None si échec : le repli est géré par paragraphe
 
 
 REFERENCE_SUJETS_TOUS = REFERENCE_SUJETS_ANATOMIE + [REFERENCE_SUJET_MAISON]
+
+
+# >>> traduire-paragraphes
+# Seuls les paragraphes (séparés par une ligne vide) absents du cache sont envoyés aux traducteurs.
+# Un paragraphe en échec reste en français, n'est pas mis en cache et sera retenté à la prochaine modification.
+CACHE_PARAGRAPHES_PATH = os.path.join(REFERENCE_DIR, "cache_paragraphes.json")
+
+
+def traduire_reference_par_paragraphes(texte, code_langue):
+    import hashlib
+    cache = {}
+    if os.path.exists(CACHE_PARAGRAPHES_PATH):
+        with open(CACHE_PARAGRAPHES_PATH, "r", encoding="utf-8") as f:
+            cache = json.load(f)
+    connus = cache.setdefault(code_langue, {})
+    morceaux = re.split(r"(\n[ \t]*\n\s*)", texte.strip())
+    envoyes = echecs = 0
+    for i in range(0, len(morceaux), 2):
+        source = morceaux[i]
+        cle = hashlib.sha1(source.encode("utf-8")).hexdigest()
+        if cle not in connus:
+            traduit = traduire_texte_reference(source, code_langue)
+            if traduit is None:
+                echecs += 1
+                continue
+            envoyes += len(source)
+            connus[cle] = traduit
+            with open(CACHE_PARAGRAPHES_PATH, "w", encoding="utf-8") as f:
+                json.dump(cache, f, ensure_ascii=False)
+        morceaux[i] = connus[cle]
+    print(f"Référence {code_langue} : {envoyes} caractères envoyés, {echecs} paragraphe(s) en échec", flush=True)
+    return "".join(morceaux) + "\n"
+# <<< traduire-paragraphes
 
 
 def regenerer_traductions_reference_si_besoin():
@@ -2969,7 +3007,7 @@ def regenerer_traductions_reference_si_besoin():
             if texte_fr is None:
                 with open(chemin_fr, "r", encoding="utf-8") as f:
                     texte_fr = f.read()
-            traduit = traduire_texte_reference(texte_fr, lang)
+            traduit = traduire_reference_par_paragraphes(texte_fr, lang)
             with open(chemin_cible, "w", encoding="utf-8") as f:
                 f.write(traduit)
             print(f"Référence traduite : {sujet} -> {lang}", flush=True)
@@ -4136,6 +4174,7 @@ def chat_with_character():
     history = data.get("history") or []
     etat = data.get("etat") or {}
     profil_utilisateur = data.get("profilUtilisateur") or {}
+    print("PROFIL RECU :", profil_utilisateur, flush=True)
     mode = data.get("mode") or "chat"
     lang_nom = LANG_NOMS.get(data.get("lang"), LANG_NOMS["fr"])
     etat_resume = construire_etat_resume(etat)
@@ -4239,6 +4278,9 @@ def chat_with_character():
             _perso += f"Bio : {bio}\n"
         _perso += "Cela guide ce que tu fais et ce que tu dis ; tu n'as pas à le réciter."
         _user = ""
+        nom_user = (profil_utilisateur.get("nom") or "").strip()
+        if nom_user:
+            profil_lignes.insert(0, f"Prénom de cette personne : {nom_user}. Quand tu lui parles, appelle-la {nom_user}. {name} est ton prénom à toi.")
         if profil_lignes:
             _user = "\n\nLA PERSONNE À QUI TU PARLES\n" + "\n".join(profil_lignes) + "\nAdapte ton discours à cette personne."
         system_prompt = (

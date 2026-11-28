@@ -213,14 +213,14 @@ $dossier: 'dentelle';
   /* <<< icone-titre */
   /* >>> texte-btn */
   --texte-btn-x: 55.75%;
-  --texte-btn-y: 50.6%;
+  --texte-btn-y: 46.2%;
   --texte-btn-largeur: 74.5%;
   --texte-btn-taille: 4cqw;
   /* <<< texte-btn */
   /* >>> texte-titre */
-  --texte-titre-x: 56.5%;
+  --texte-titre-x: 54.9%;
   --texte-titre-y: 50%;
-  --texte-titre-largeur: 81%;
+  --texte-titre-largeur: 68%;
   --texte-titre-taille: 6.1cqw;
   /* <<< texte-titre */
   /* >>> icone-btn */
@@ -230,6 +230,11 @@ $dossier: 'dentelle';
   --icone-btn-dx: 4%;
   --icone-btn-dy: 14%;
   /* <<< icone-btn */
+  /* >>> fleche-titre */
+  --fleche-titre-taille: 8.6cqw;
+  --fleche-titre-dx: 0%;
+  --fleche-titre-dy: 0%;
+  /* <<< fleche-titre */
     --wallpaper: url('../images/#{$dossier}/fondecran.webp');
     --wallpaper-reel: url('../images/#{$dossier}/fondecran2.webp'); // fond d'écran du côté « Personne réelle » (choisi à la place de --wallpaper, voir base.scss)
     --img-search-bar: url('../images/#{$dossier}/recherche.webp');

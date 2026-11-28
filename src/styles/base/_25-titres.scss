@@ -223,3 +223,15 @@ body .create-btn-image .create-banner-icon.create-banner-icon {
     transform: translate(calc(-50% + var(--icone-btn-dx, var(--btn-icone-dx, 0%))), calc(-50% + var(--icone-btn-dy, var(--btn-icone-dy, 0%))));
 }
 /* <<< icone-btn */
+
+/* >>> fleche-titre */
+// Flèche retour de la ligne de titre : taille en % de la largeur de la ligne (1cqw = 1 %), décalage fin en % de sa taille.
+//   --fleche-titre-taille / -dx / -dy (réglés par thème avec mise-en-page.sh)
+body .titre-ligne { container-type: inline-size; }
+body .titre-ligne .nav-arrow-btn img.fleche-icone.fleche-icone {
+    width: var(--fleche-titre-taille, 8.6cqw);
+    height: auto;
+    transform: translate(var(--fleche-titre-dx, 0%), var(--fleche-titre-dy, 0%)) scaleX(-1);
+}
+body .titre-ligne .nav-arrow-btn.nav-arrow-continue img.fleche-icone.fleche-icone { transform: translate(var(--fleche-titre-dx, 0%), var(--fleche-titre-dy, 0%)); }
+/* <<< fleche-titre */

@@ -13,6 +13,7 @@ import { getDeviceId } from '../utils/deviceId';
 import Voice from '../plugins/voice';
 import { envoyerSignalement } from '../utils/signalements';
 import { useTraductionCreation } from '../utils/traduction';
+import FormeBulle from '../components/FormeBulle';
 
 interface PersonnageState {
     creation?: {
@@ -103,23 +104,25 @@ const IconCopier: React.FC = () => (
 const ACTION_RE = /\*(.+?)\*/g;
 
 const rendreTexteAvecActions = (texte: string): React.ReactNode[] => {
+    texte = texte.replace(/\[([^\]]+)\]/g, '*$1*'); // [action] affiché comme *action*
     const parties: React.ReactNode[] = [];
     let dernierIndex = 0;
     let cle = 0;
-    for (const match of texte.matchAll(ACTION_RE)) {
-        const debut = match.index ?? 0;
-        if (debut > dernierIndex) {
-            parties.push(texte.slice(dernierIndex, debut));
+    // Dialogue : on retire les retours à la ligne et espaces autour, et on ignore les morceaux vides.
+    const ajouterDialogue = (morceau: string) => {
+        const propre = morceau.trim();
+        if (propre) parties.push(propre);
+    };
+        for (const match of texte.matchAll(ACTION_RE)) {
+            const debut = match.index ?? 0;
+            ajouterDialogue(texte.slice(dernierIndex, debut));
+            parties.push(
+                <em key={cle++} className="personnage-texte-action">{`*${match[1]}*`}</em>
+            );
+            dernierIndex = debut + match[0].length;
         }
-        parties.push(
-            <em key={cle++} className="personnage-texte-action">{`*${match[1]}*`}</em>
-        );
-        dernierIndex = debut + match[0].length;
-    }
-    if (dernierIndex < texte.length) {
-        parties.push(texte.slice(dernierIndex));
-    }
-    return parties;
+        ajouterDialogue(texte.slice(dernierIndex));
+        return parties;
 };
 
 const PersonnagePage: React.FC = () => {
@@ -528,6 +531,13 @@ const PersonnagePage: React.FC = () => {
         if (index === -1) return;
         const gardes = messages.slice(0, messages[index].sender === 'user' ? index + 1 : index);
         if (gardes.length === 0) return;
+        // Message de l'utilisateur : on l'efface aussi et on remet son texte dans la zone de saisie.
+        if (messages[index].sender === 'user') {
+            setMessages(messages.slice(0, index));
+            setFailedMessageIds((prev) => new Set([...prev].filter((x) => x < messageId)));
+            setDraft(messages[index].text);
+            return;
+        }
         const dernierGardeId = gardes[gardes.length - 1].id;
         setMessages(gardes);
         setFailedMessageIds((prev) => new Set([...prev].filter((x) => x <= dernierGardeId)));
@@ -714,15 +724,16 @@ const PersonnagePage: React.FC = () => {
                                     <img src={avatarPersonnage} alt="" className="personnage-character-avatar" />
                                 )}
                                 <div className="personnage-bubble-column">
-                                    <div
-                                        className={`create-box personnage-bubble ${
-                                            message.sender === 'character'
-                                                ? 'personnage-salutation-box'
-                                                : 'personnage-user-box'
-                                        } ${editingId === message.id ? 'personnage-bubble-editing' : ''}`}
+                                <div
+                                className={`create-box personnage-bubble ${
+                                    message.sender === 'character'
+                                    ? 'personnage-salutation-box'
+                                    : 'personnage-user-box'
+                                } ${editingId === message.id ? 'personnage-bubble-editing' : ''}`}
 
-                                    >
-                                        {editingId === message.id ? (
+                                >
+                                <FormeBulle />
+                                {editingId === message.id ? (
                                             <textarea
                                                 className="personnage-edit-textarea"
                                                 value={editDraft}
@@ -776,8 +787,7 @@ const PersonnagePage: React.FC = () => {
                                         {editingId !== message.id && ( // boutons relancer, crayon et copier : sous tous les messages (IA et utilisateur)
                                             <div className="personnage-bubble-actions">
                                                 {/* Relancer / rembobiner : dernier message de l'IA = régénère son texte ; message plus ancien = efface ce qui suit et l'IA répond de nouveau */}
-                                                {message.sender === 'character' && (
-                                                    <button
+                                                {message.sender === 'character' && message.id !== 0 && (                                                    <button
                                                     type="button"
                                                     className="personnage-bubble-action-btn"
                                                     onClick={() => (message.id === messages.length - 1 ? handleRegenerate(message.id) : handleRembobiner(message.id))}
@@ -811,14 +821,16 @@ const PersonnagePage: React.FC = () => {
                                                     </button>
                                                 )}
                                                     {/* Bouton copier : copie le texte de ce message, toujours visible à droite du crayon */}
-                                                    <button
-                                                    type="button"
-                                                    className="personnage-bubble-action-btn"
-                                                    onClick={() => handleCopierMessage(message.id, message.text)}
-                                                    aria-label={t.copierMessage}
-                                                    >
-                                                    {copieId === message.id ? <IconCoche /> : <IconCopier />}
-                                                    </button>
+                                                    {!(message.sender === 'character' && message.id === 0) && (
+                                                        <button
+                                                        type="button"
+                                                        className="personnage-bubble-action-btn"
+                                                        onClick={() => handleCopierMessage(message.id, message.text)}
+                                                        aria-label={t.copierMessage}
+                                                        >
+                                                        {copieId === message.id ? <IconCoche /> : <IconCopier />}
+                                                        </button>
+                                                    )}
                                             </div>
                                         )}
                                     </div>

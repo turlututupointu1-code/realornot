@@ -1,7 +1,7 @@
 /* src/utils/profilConversation.ts */
 import { chargerProfilVous } from './vousProfil';
 import { chargerJSON } from './stockageLocal';
-
+import { chargerPseudo } from './pseudo';
 // Réglages spécifiques à l'utilisateur pour UNE conversation donnée (genre et
 // caractère), en complément ou en remplacement du profil global "Vous".
 // Stocké uniquement en local sur l'appareil (jamais sur le serveur).
@@ -41,10 +41,11 @@ export const enregistrerProfilConversation = (id: number, profil: ProfilConversa
 // global "Vous" (utilisé par défaut sinon), pour obtenir ce qui doit être
 // envoyé au personnage IA : le réglage propre à cette conversation prime
 // quand il est renseigné, sinon on retombe sur le profil global.
+/* src/utils/profilConversation.ts */
 export const resoudreProfilPourEnvoi = (
     id: number | undefined,
     genresLabels: string[]
-): { genre?: string; caractere?: string } => {
+): { nom?: string; genre?: string; caractere?: string } => {
     const global = chargerProfilVous();
     const conversation = chargerProfilConversation(id);
 
@@ -52,6 +53,7 @@ export const resoudreProfilPourEnvoi = (
     const caractere = conversation.caractere || global.caractere;
 
     return {
+        nom: chargerPseudo() || undefined,
         genre: genreIndex !== null ? genresLabels[genreIndex] : undefined,
         caractere: caractere || undefined,
     };
