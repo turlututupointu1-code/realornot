@@ -235,6 +235,11 @@ $dossier: 'laiton';
   --fleche-titre-dx: 0%;
   --fleche-titre-dy: 0%;
   /* <<< fleche-titre */
+  /* >>> recherche */
+  --recherche-x: 15%;
+  --recherche-monte: 5cqw;
+  --recherche-taille: 4.8cqw;
+  /* <<< recherche */
     --wallpaper: url('../images/#{$dossier}/fondecran.webp');
     --wallpaper-reel: url('../images/#{$dossier}/fondecran2.webp'); // fond d'écran du côté « Personne réelle » (choisi à la place de --wallpaper, voir base.scss)
     --img-search-bar: url('../images/#{$dossier}/recherche.webp');

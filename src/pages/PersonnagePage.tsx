@@ -862,6 +862,7 @@ const PersonnagePage: React.FC = () => {
                                     <img src={avatarPersonnage} alt="" className="personnage-character-avatar" />
                                 )}
                                 <div className="create-box personnage-bubble personnage-salutation-box personnage-typing">
+                                    <FormeBulle />
                                     <span className="personnage-typing-dot" />
                                     <span className="personnage-typing-dot" />
                                     <span className="personnage-typing-dot" />

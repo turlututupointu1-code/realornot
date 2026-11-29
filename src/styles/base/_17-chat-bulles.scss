@@ -361,104 +361,45 @@ button.details-genre-symbol:disabled {
 }
 
 // ============================================================
-// Bulles : couleurs, volutes, boutons d'action (ancien personnage-bubble.css)
+// Bulles de conversation
+// 1. règles communes  2. forme d'une seule pièce (SVG, composant FormeBulle)
+// 3. un bloc par thème : couleurs, forme, décor des coins
 // ============================================================
-/* Bulle de conversation (IA + utilisateur) : trait fin, coins arrondis,
-   volute décorative dans deux coins opposés. Un seul fichier pour tous les
-   thèmes - seules les couleurs changent, via les variables --bulle-*
-   définies dans le bloc racine de chaque thème (voir beige.css, noir.css,
-   etc.). Les volutes utilisent mask-image (le SVG sert de pochoir, sa
-   couleur vient de background-color) plutôt qu'un SVG teinté à l'avance :
-   ça évite de dupliquer l'image pour chaque couleur de thème. */
+$ia: '.create-box.personnage-bubble.personnage-salutation-box';
+$us: '.create-box.personnage-bubble.personnage-user-box';
+$bulle: '.create-box.personnage-bubble.personnage-bubble';
+$icone: '.personnage-bubble .personnage-bubble-action-btn.personnage-bubble-action-btn:not(.personnage-bubble-text-btn)';
 
-.create-box.personnage-bubble.personnage-salutation-box,
-.create-box.personnage-bubble.personnage-user-box {
+// Motifs des coins
+$flocon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M10 1V19M2.2 5.5L17.8 14.5M2.2 14.5L17.8 5.5' stroke='white' stroke-width='1.8' stroke-linecap='round'/%3E%3C/svg%3E");
+$rivet: radial-gradient(circle at 35% 35%, #fff3c4, #8a6420 60%, transparent 70%);
+$goutte: radial-gradient(circle at 35% 30%, #fff 12%, rgba(255, 255, 255, 0.45) 35%, rgba(255, 255, 255, 0.15) 60%, #fff 66%, transparent 71%);
+$eclat: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M10 0Q11 9 20 10Q11 11 10 20Q9 11 0 10Q9 9 10 0Z' fill='white'/%3E%3C/svg%3E");
+$bouton: radial-gradient(circle at 35% 35%, #fff, var(--bouton) 40%, rgba(0, 0, 0, 0.35) 66%, transparent 71%);
+$rose: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M10 0L12 8L20 10L12 12L10 20L8 12L0 10L8 8Z' fill='%23ff6ad5'/%3E%3C/svg%3E");
+$cyan: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M10 0L12 8L20 10L12 12L10 20L8 12L0 10L8 8Z' fill='%233fe0f0'/%3E%3C/svg%3E");
+$capsule-a: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Crect x='1' y='6' width='18' height='8' rx='4' fill='%23e8c457' stroke='%23fff3c4' transform='rotate(-45 10 10)'/%3E%3C/svg%3E");
+$capsule-b: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Crect x='1' y='6' width='18' height='8' rx='4' fill='%23e8c457' stroke='%23fff3c4' transform='rotate(45 10 10)'/%3E%3C/svg%3E");
+$volutes-haut: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCI+PHBhdGggZD0iTTIgMjIgQzIgOCwgMTYgOCwgMTYgMiIgc3Ryb2tlPSIjMDAwIiBzdHJva2Utd2lkdGg9IjIuNCIgZmlsbD0ibm9uZSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+PGNpcmNsZSBjeD0iMTYiIGN5PSIyIiByPSIyLjYiIGZpbGw9IiMwMDAiLz48Y2lyY2xlIGN4PSIyIiBjeT0iMjIiIHI9IjIuNiIgZmlsbD0iIzAwMCIvPjwvc3ZnPg=="),
+    url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCI+PGcgdHJhbnNmb3JtPSJzY2FsZSgtMSwxKSB0cmFuc2xhdGUoLTI0LDApIj48cGF0aCBkPSJNMiAyMiBDMiA4LCAxNiA4LCAxNiAyIiBzdHJva2U9IiMwMDAiIHN0cm9rZS13aWR0aD0iMi40IiBmaWxsPSJub25lIiBzdHJva2UtbGluZWNhcD0icm91bmQiLz48Y2lyY2xlIGN4PSIxNiIgY3k9IjIiIHI9IjIuNiIgZmlsbD0iIzAwMCIvPjxjaXJjbGUgY3g9IjIiIGN5PSIyMiIgcj0iMi42IiBmaWxsPSIjMDAwIi8+PC9nPjwvc3ZnPg==");
+$volutes-bas: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCI+PGcgdHJhbnNmb3JtPSJzY2FsZSgxLC0xKSB0cmFuc2xhdGUoMCwtMjQpIj48cGF0aCBkPSJNMiAyMiBDMiA4LCAxNiA4LCAxNiAyIiBzdHJva2U9IiMwMDAiIHN0cm9rZS13aWR0aD0iMi40IiBmaWxsPSJub25lIiBzdHJva2UtbGluZWNhcD0icm91bmQiLz48Y2lyY2xlIGN4PSIxNiIgY3k9IjIiIHI9IjIuNiIgZmlsbD0iIzAwMCIvPjxjaXJjbGUgY3g9IjIiIGN5PSIyMiIgcj0iMi42IiBmaWxsPSIjMDAwIi8+PC9nPjwvc3ZnPg=="),
+    url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCI+PGcgdHJhbnNmb3JtPSJyb3RhdGUoMTgwIDEyIDEyKSI+PHBhdGggZD0iTTIgMjIgQzIgOCwgMTYgOCwgMTYgMiIgc3Ryb2tlPSIjMDAwIiBzdHJva2Utd2lkdGg9IjIuNCIgZmlsbD0ibm9uZSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+PGNpcmNsZSBjeD0iMTYiIGN5PSIyIiByPSIyLjYiIGZpbGw9IiMwMDAiLz48Y2lyY2xlIGN4PSIyIiBjeT0iMjIiIHI9IjIuNiIgZmlsbD0iIzAwMCIvPjwvZz48L3N2Zz4=");
+
+// ---------- 1. Règles communes ----------
+#{$ia}, #{$us} {
     position: relative;
-    border-style: solid;
-    border-width: var(--border-width);
-    border-radius: var(--radius-small);
     padding: 16px 18px;
 }
+#{$ia} { color: var(--bulle-ia-text); .personnage-field-text { color: var(--bulle-ia-text); } }
+#{$us} { color: var(--bulle-user-text); .personnage-field-text { color: var(--bulle-user-text); } }
 
-.create-box.personnage-bubble.personnage-salutation-box {
-    background: var(--bulle-ia-bg);
-    color: var(--bulle-ia-text);
-    border-color: var(--bulle-ia-border);
+// Bulle courte : assez large pour loger les trois icônes.
+#{$ia}:not(.personnage-typing), #{$us} {
+    box-sizing: border-box;
+    min-width: 160px;
 }
 
-.create-box.personnage-bubble.personnage-salutation-box .personnage-field-text {
-    color: var(--bulle-ia-text);
-}
-
-.create-box.personnage-bubble.personnage-user-box {
-    background: var(--bulle-user-bg);
-    color: var(--bulle-user-text);
-    border-color: var(--bulle-user-border);
-}
-
-.create-box.personnage-bubble.personnage-user-box .personnage-field-text {
-    color: var(--bulle-user-text);
-}
-
-.create-box.personnage-bubble.personnage-salutation-box::before,
-.create-box.personnage-bubble.personnage-salutation-box::after,
-.create-box.personnage-bubble.personnage-user-box::before,
-.create-box.personnage-bubble.personnage-user-box::after {
-    content: '';
-    position: absolute;
-    inset: 0;
-    pointer-events: none;
-    -webkit-mask-repeat: no-repeat, no-repeat;
-    mask-repeat: no-repeat, no-repeat;
-    -webkit-mask-size: 22px 22px, 22px 22px;
-    mask-size: 22px 22px, 22px 22px;
-}
-
-/* La bulle "en train d'écrire" n'a pas besoin des volutes décoratives. */
-.personnage-typing::before,
-.personnage-typing::after {
-    content: none;
-}
-
-.personnage-typing-dot {
-    background: var(--bulle-dot);
-}
-
-/* Formes des volutes (identiques pour tous les thèmes - seule la couleur de
-   fond change, via background-color ci-dessous). */
-.create-box.personnage-bubble.personnage-salutation-box::before,
-.create-box.personnage-bubble.personnage-user-box::before {
-    -webkit-mask-image:
-        url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCI+PHBhdGggZD0iTTIgMjIgQzIgOCwgMTYgOCwgMTYgMiIgc3Ryb2tlPSIjMDAwIiBzdHJva2Utd2lkdGg9IjIuNCIgZmlsbD0ibm9uZSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+PGNpcmNsZSBjeD0iMTYiIGN5PSIyIiByPSIyLjYiIGZpbGw9IiMwMDAiLz48Y2lyY2xlIGN4PSIyIiBjeT0iMjIiIHI9IjIuNiIgZmlsbD0iIzAwMCIvPjwvc3ZnPg=="),
-        url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCI+PGcgdHJhbnNmb3JtPSJzY2FsZSgtMSwxKSB0cmFuc2xhdGUoLTI0LDApIj48cGF0aCBkPSJNMiAyMiBDMiA4LCAxNiA4LCAxNiAyIiBzdHJva2U9IiMwMDAiIHN0cm9rZS13aWR0aD0iMi40IiBmaWxsPSJub25lIiBzdHJva2UtbGluZWNhcD0icm91bmQiLz48Y2lyY2xlIGN4PSIxNiIgY3k9IjIiIHI9IjIuNiIgZmlsbD0iIzAwMCIvPjxjaXJjbGUgY3g9IjIiIGN5PSIyMiIgcj0iMi42IiBmaWxsPSIjMDAwIi8+PC9nPjwvc3ZnPg==");
-    mask-image:
-        url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCI+PHBhdGggZD0iTTIgMjIgQzIgOCwgMTYgOCwgMTYgMiIgc3Ryb2tlPSIjMDAwIiBzdHJva2Utd2lkdGg9IjIuNCIgZmlsbD0ibm9uZSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+PGNpcmNsZSBjeD0iMTYiIGN5PSIyIiByPSIyLjYiIGZpbGw9IiMwMDAiLz48Y2lyY2xlIGN4PSIyIiBjeT0iMjIiIHI9IjIuNiIgZmlsbD0iIzAwMCIvPjwvc3ZnPg=="),
-        url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCI+PGcgdHJhbnNmb3JtPSJzY2FsZSgtMSwxKSB0cmFuc2xhdGUoLTI0LDApIj48cGF0aCBkPSJNMiAyMiBDMiA4LCAxNiA4LCAxNiAyIiBzdHJva2U9IiMwMDAiIHN0cm9rZS13aWR0aD0iMi40IiBmaWxsPSJub25lIiBzdHJva2UtbGluZWNhcD0icm91bmQiLz48Y2lyY2xlIGN4PSIxNiIgY3k9IjIiIHI9IjIuNiIgZmlsbD0iIzAwMCIvPjxjaXJjbGUgY3g9IjIiIGN5PSIyMiIgcj0iMi42IiBmaWxsPSIjMDAwIi8+PC9nPjwvc3ZnPg==");
-    -webkit-mask-position: top -6px left -6px, top -6px right -6px;
-    mask-position: top -6px left -6px, top -6px right -6px;
-}
-
-.create-box.personnage-bubble.personnage-salutation-box::after,
-.create-box.personnage-bubble.personnage-user-box::after {
-    -webkit-mask-image:
-        url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCI+PGcgdHJhbnNmb3JtPSJzY2FsZSgxLC0xKSB0cmFuc2xhdGUoMCwtMjQpIj48cGF0aCBkPSJNMiAyMiBDMiA4LCAxNiA4LCAxNiAyIiBzdHJva2U9IiMwMDAiIHN0cm9rZS13aWR0aD0iMi40IiBmaWxsPSJub25lIiBzdHJva2UtbGluZWNhcD0icm91bmQiLz48Y2lyY2xlIGN4PSIxNiIgY3k9IjIiIHI9IjIuNiIgZmlsbD0iIzAwMCIvPjxjaXJjbGUgY3g9IjIiIGN5PSIyMiIgcj0iMi42IiBmaWxsPSIjMDAwIi8+PC9nPjwvc3ZnPg=="),
-        url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCI+PGcgdHJhbnNmb3JtPSJyb3RhdGUoMTgwIDEyIDEyKSI+PHBhdGggZD0iTTIgMjIgQzIgOCwgMTYgOCwgMTYgMiIgc3Ryb2tlPSIjMDAwIiBzdHJva2Utd2lkdGg9IjIuNCIgZmlsbD0ibm9uZSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+PGNpcmNsZSBjeD0iMTYiIGN5PSIyIiByPSIyLjYiIGZpbGw9IiMwMDAiLz48Y2lyY2xlIGN4PSIyIiBjeT0iMjIiIHI9IjIuNiIgZmlsbD0iIzAwMCIvPjwvZz48L3N2Zz4=");
-    mask-image:
-        url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCI+PGcgdHJhbnNmb3JtPSJzY2FsZSgxLC0xKSB0cmFuc2xhdGUoMCwtMjQpIj48cGF0aCBkPSJNMiAyMiBDMiA4LCAxNiA4LCAxNiAyIiBzdHJva2U9IiMwMDAiIHN0cm9rZS13aWR0aD0iMi40IiBmaWxsPSJub25lIiBzdHJva2UtbGluZWNhcD0icm91bmQiLz48Y2lyY2xlIGN4PSIxNiIgY3k9IjIiIHI9IjIuNiIgZmlsbD0iIzAwMCIvPjxjaXJjbGUgY3g9IjIiIGN5PSIyMiIgcj0iMi42IiBmaWxsPSIjMDAwIi8+PC9nPjwvc3ZnPg=="),
-        url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCI+PGcgdHJhbnNmb3JtPSJyb3RhdGUoMTgwIDEyIDEyKSI+PHBhdGggZD0iTTIgMjIgQzIgOCwgMTYgOCwgMTYgMiIgc3Ryb2tlPSIjMDAwIiBzdHJva2Utd2lkdGg9IjIuNCIgZmlsbD0ibm9uZSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+PGNpcmNsZSBjeD0iMTYiIGN5PSIyIiByPSIyLjYiIGZpbGw9IiMwMDAiLz48Y2lyY2xlIGN4PSIyIiBjeT0iMjIiIHI9IjIuNiIgZmlsbD0iIzAwMCIvPjwvZz48L3N2Zz4=");
-    -webkit-mask-position: bottom -6px left -6px, bottom -6px right -6px;
-    mask-position: bottom -6px left -6px, bottom -6px right -6px;
-}
-
-.create-box.personnage-bubble.personnage-salutation-box::before,
-.create-box.personnage-bubble.personnage-salutation-box::after {
-    background-color: var(--bulle-ia-border);
-}
-
-.create-box.personnage-bubble.personnage-user-box::before,
-.create-box.personnage-bubble.personnage-user-box::after {
-    background-color: var(--bulle-user-border);
-}
+.personnage-typing-dot { background: var(--bulle-dot); }
 
 .personnage-texte-action {
     font-style: italic;
@@ -466,24 +407,15 @@ button.details-genre-symbol:disabled {
     display: block;
     margin: 6px 0;
 }
+#{$ia} .personnage-texte-action { color: var(--bulle-ia-action, var(--bulle-action-texte)); }
+#{$us} .personnage-texte-action { color: var(--bulle-user-action, var(--bulle-action-texte)); }
 
-.personnage-bubble-column {
-    position: relative;
-}
+.personnage-bubble-column { position: relative; }
+// Espace entre deux messages (voir aussi margin-bottom des avatars plus haut).
+.personnage-bubble { margin-bottom: 14px; }
+.personnage-chat > .personnage-bubble-group:last-child .personnage-bubble { margin-bottom: 3px; }
 
-/* Espace entre deux messages (moitié des 28px d'avant). Si tu changes cette valeur,
- *  change aussi margin-bottom de l'avatar dans avatars.css. */
-.personnage-bubble {
-    margin-bottom: 14px;
-}
-
-/* La dernière bulle n'a pas besoin d'autant d'espace en dessous : elle n'a
-   pas de bulle suivante dont il faut la séparer, juste le champ de saisie
-   (dont la barre a elle-même une petite marge). */
-.personnage-chat > .personnage-bubble-group:last-child .personnage-bubble {
-    margin-bottom: 3px;
-}
-
+// Boutons d'action (les boutons texte « Annuler », « Réessayer »... gardent ce fond)
 .personnage-bubble-actions {
     position: absolute !important;
     bottom: -12px !important;
@@ -494,55 +426,30 @@ button.details-genre-symbol:disabled {
     margin: 0 !important;
     padding: 0 !important;
     display: flex !important;
+    justify-content: flex-start;
     align-items: center;
     gap: 8px;
     z-index: 1;
 }
-
-
-/* Fond opaque assorti à la bulle IA, coupé à la moitié basse (clip-path)
-   plutôt qu'avec border-top: none, qui laissait un reste visible sur le
-   raccord du coin arrondi. */
 .personnage-bubble-action-btn {
     position: relative;
     background: var(--bulle-pastille-ia, var(--bulle-ia-bg)) !important;
     color: var(--bulle-action-icone) !important;
     border: none !important;
     border-radius: 50%;
+    &::after {
+        content: '';
+        position: absolute;
+        inset: 0;
+        border-radius: 50%;
+        border: var(--bulle-trait, 1.5px) solid var(--bulle-ia-border);
+        clip-path: inset(50% 0 0 0);
+        pointer-events: none;
+    }
 }
-.personnage-bubble-action-btn::after {
-    content: '';
-    position: absolute;
-    inset: 0;
-    border-radius: 50%;
-    border: 1.5px solid var(--bulle-ia-border);
-    clip-path: inset(50% 0 0 0);
-    pointer-events: none;
-}
-/* Boutons sous une bulle de l'utilisateur : même fond et même trait que cette bulle
- *  (par défaut ils ont la couleur de la bulle de l'IA). */
 .personnage-user-box .personnage-bubble-action-btn {
     background: var(--bulle-pastille-user, var(--bulle-user-bg)) !important;
-}
-.personnage-user-box .personnage-bubble-action-btn::after {
-    border-color: var(--bulle-user-border);
-}
-
-// Bulles : translucides, avec un cadre aux couleurs du thème (--champ-border-color) autour du fond.
-// Haut-parleur en pastille sur le bord haut ; relancer / crayon / copier en bas à gauche.
-.create-box.personnage-bubble.personnage-salutation-box {
-    background: color-mix(in srgb, var(--bulle-ia-bg) 70%, transparent);
-}
-.create-box.personnage-bubble.personnage-user-box {
-    background: color-mix(in srgb, var(--bulle-user-bg) 70%, transparent);
-}
-.create-box.personnage-bubble.personnage-salutation-box,
-.create-box.personnage-bubble.personnage-user-box {
-    border: 1px solid var(--champ-border-color);
-    box-shadow: 0 0 0 3px color-mix(in srgb, var(--champ-border-color) 55%, transparent);
-}
-.personnage-bubble-actions {
-    justify-content: flex-start;
+    &::after { border-color: var(--bulle-user-border); }
 }
 .personnage-bubble-voix-haut {
     position: absolute;
@@ -550,212 +457,21 @@ button.details-genre-symbol:disabled {
     left: 20px;
     z-index: 1;
 }
-.personnage-bubble-voix-haut::after {
-    clip-path: inset(0 0 50% 0);
-}
-
-
-// Bulles : style graphique en CSS pur, un bloc par thème (aperçu : bulles-css.html).
-// Chaque bloc règle les couleurs (--bulle-*) et le décor des bulles IA / utilisateur. Classe doublée pour passer devant les fichiers de thème.
-$ia: '.create-box.personnage-bubble.personnage-salutation-box';
-$us: '.create-box.personnage-bubble.personnage-user-box';
-
-// Pensée (*...*), icônes et trait des pastilles : réglés par bulle (IA / utilisateur) dans chaque thème.
-#{$ia} .personnage-texte-action { color: var(--bulle-ia-action, var(--bulle-action-texte)); }
-#{$us} .personnage-texte-action { color: var(--bulle-user-action, var(--bulle-action-texte)); }
+.personnage-bubble-voix-haut::after { clip-path: inset(0 0 50% 0); }
 #{$ia} .personnage-bubble-action-btn { color: var(--bulle-ia-icone, var(--bulle-action-icone)) !important; }
 #{$us} .personnage-bubble-action-btn { color: var(--bulle-user-icone, var(--bulle-action-icone)) !important; }
-.personnage-bubble-action-btn::after { border-width: var(--bulle-trait, 1.5px); }
-
-// Pseudo-élément libre : annule les volutes (masque, fond) pour en faire un décor posé à la main.
-@mixin deco-libre {
-    content: '';
-    position: absolute;
-    inset: auto;
-    -webkit-mask: none;
-    mask: none;
-    background: none;
-    pointer-events: none;
-}
-// Coins en équerre (4 petits traits aux angles), couleur $c, longueur $s, épaisseur $w.
-@mixin equerres($c, $s: 12px, $w: 2px) {
-    @include deco-libre;
-    inset: -4px;
-    background-image: linear-gradient($c, $c), linear-gradient($c, $c), linear-gradient($c, $c), linear-gradient($c, $c),
-        linear-gradient($c, $c), linear-gradient($c, $c), linear-gradient($c, $c), linear-gradient($c, $c);
-    background-position: 0 0, 0 0, 100% 0, 100% 0, 0 100%, 0 100%, 100% 100%, 100% 100%;
-    background-size: $s $w, $w $s, $s $w, $w $s, $s $w, $w $s, $s $w, $w $s;
-    background-repeat: no-repeat;
-}
-
-.theme-cyberpunk.theme-cyberpunk {
-    --bulle-ia-bg: rgba(8, 10, 30, 0.78); --bulle-ia-text: #e8fcff; --bulle-ia-border: #00e5ff; --bulle-pastille-ia: #0a1230; --bulle-ia-action: #ff8fe9; --bulle-ia-icone: #00e5ff; --bulle-trait: 1px;
-    --bulle-user-bg: rgba(30, 8, 35, 0.78); --bulle-user-text: #ffe0f8; --bulle-user-border: #ff2bd6; --bulle-pastille-user: #240a2a; --bulle-user-action: #7fefff; --bulle-user-icone: #ff2bd6;
-    #{$ia}, #{$us} { border-width: 1px; border-radius: 3px; }
-    #{$ia} { box-shadow: inset 0 0 12px rgba(0, 229, 255, 0.4), 0 0 8px rgba(0, 229, 255, 0.45); }
-    #{$us} { box-shadow: inset 0 0 12px rgba(255, 43, 214, 0.4), 0 0 8px rgba(255, 43, 214, 0.45); }
-    #{$ia}::before { @include equerres(#00e5ff); filter: drop-shadow(0 0 3px #00e5ff); }
-    #{$us}::before { @include equerres(#ff2bd6); filter: drop-shadow(0 0 3px #ff2bd6); }
-    #{$ia}::after, #{$us}::after { content: none; }
-}
-
-// Dentelle : on garde les volutes d'origine, avec un second filet autour.
-.theme-dentelle.theme-dentelle {
-    --bulle-ia-bg: rgba(243, 230, 208, 0.85); --bulle-ia-text: #4a2f3d; --bulle-ia-border: #b99a7a; --bulle-pastille-ia: #f3e6d0; --bulle-ia-action: #8a3a5c; --bulle-ia-icone: #4a2f3d; --bulle-trait: 1px;
-    --bulle-user-bg: rgba(122, 72, 92, 0.85); --bulle-user-text: #fbeee2; --bulle-user-border: #e0b8c4; --bulle-pastille-user: #7a485c; --bulle-user-action: #ffd27a; --bulle-user-icone: #fbeee2;
-    #{$ia}, #{$us} { border-width: 1px; border-radius: 18px; outline: 1px solid; outline-offset: 4px; }
-    #{$ia} { outline-color: #b99a7a; }
-    #{$us} { outline-color: #e0b8c4; }
-}
-
-.theme-gothique.theme-gothique {
-    --bulle-ia-bg: rgba(25, 18, 34, 0.84); --bulle-ia-text: #ece8f4; --bulle-ia-border: #b8b8c8; --bulle-pastille-ia: #191222; --bulle-ia-icone: #ece8f4; --bulle-trait: 1px;
-    --bulle-user-bg: rgba(40, 14, 28, 0.84); --bulle-user-text: #f8e4ec; --bulle-user-border: #c04a74; --bulle-pastille-user: #280e1c; --bulle-user-icone: #f8e4ec;
-    #{$ia}, #{$us} { border-width: 1px; border-radius: 2px; }
-    #{$ia} { box-shadow: inset 0 0 0 3px rgba(25, 18, 34, 0.84), inset 0 0 0 4px #b8b8c8; }
-    #{$us} { box-shadow: inset 0 0 0 3px rgba(40, 14, 28, 0.84), inset 0 0 0 4px #c04a74; }
-    #{$ia}::before { @include equerres(#b8b8c8, 14px, 2px); }
-    #{$us}::before { @include equerres(#c04a74, 14px, 2px); }
-    #{$ia}::after, #{$us}::after { content: none; }
-}
-
-.theme-givre.theme-givre {
-    --bulle-ia-text: #eaf6ff; --bulle-ia-border: #8fd3ff; --bulle-pastille-ia: #4e8fcf; --bulle-ia-action: #ffe9a8; --bulle-ia-icone: #eaf6ff; --bulle-trait: 1px;
-    --bulle-user-text: #17324d; --bulle-user-border: #dfe9f2; --bulle-pastille-user: #cfdbe6; --bulle-user-action: #1f6fb8; --bulle-user-icone: #17324d;
-    #{$ia}, #{$us} { border-width: 1px; border-radius: 16px; }
-    #{$ia} {
-        background: linear-gradient(160deg, rgba(143, 211, 255, 0.55), rgba(31, 95, 176, 0.65));
-        box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.8), inset 0 0 14px rgba(255, 255, 255, 0.35), 0 0 10px rgba(143, 211, 255, 0.5);
-    }
-    #{$us} {
-        background: linear-gradient(160deg, rgba(255, 255, 255, 0.6), rgba(150, 175, 200, 0.6));
-        box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9), inset 0 0 14px rgba(255, 255, 255, 0.35), 0 0 10px rgba(223, 233, 242, 0.5);
-    }
-    #{$ia}::before, #{$us}::before { content: none; }
-    #{$ia}::after, #{$us}::after { @include deco-libre; content: '❄'; right: -6px; top: -10px; font-size: 18px; line-height: 1; color: #fff; text-shadow: 0 0 6px #8fd3ff; }
-}
-
-.theme-gelee.theme-gelee {
-    --bulle-ia-text: #ffffff; --bulle-ia-border: #ff7eb6; --bulle-pastille-ia: #eb5096; --bulle-ia-icone: #ffffff; --bulle-trait: 2px;
-    --bulle-user-text: #05423b; --bulle-user-border: #4fd8c4; --bulle-pastille-user: #28beaf; --bulle-user-icone: #05423b;
-    --bulle-ia-action: #4a0a2c; --bulle-user-action: #9c1566;
-    #{$ia}, #{$us} { border-width: 0; border-radius: 26px; }
-    #{$ia} { background: linear-gradient(180deg, rgba(255, 150, 200, 0.9), rgba(235, 80, 150, 0.85)); box-shadow: inset 0 6px 8px rgba(255, 255, 255, 0.55), inset 0 -6px 10px rgba(150, 0, 80, 0.35), 0 4px 10px rgba(0, 0, 0, 0.3); }
-    #{$us} { background: linear-gradient(180deg, rgba(120, 240, 225, 0.9), rgba(40, 190, 175, 0.85)); box-shadow: inset 0 6px 8px rgba(255, 255, 255, 0.55), inset 0 -6px 10px rgba(0, 90, 80, 0.35), 0 4px 10px rgba(0, 0, 0, 0.3); }
-    #{$ia}::before, #{$us}::before { @include deco-libre; left: 16px; right: 30px; top: 5px; height: 8px; border-radius: 8px; background: rgba(255, 255, 255, 0.55); }
-    #{$ia}::after, #{$us}::after { content: none; }
-}
-
-.theme-verre-translucide.theme-verre-translucide {
-    --bulle-ia-text: #ffffff; --bulle-ia-border: rgba(255, 255, 255, 0.65); --bulle-pastille-ia: #7d8c98; --bulle-ia-icone: #ffffff; --bulle-trait: 1px;
-    --bulle-user-text: #ffffff; --bulle-user-border: rgba(150, 215, 255, 0.95); --bulle-pastille-user: #4a86b8; --bulle-user-icone: #ffffff;
-    #{$ia}, #{$us} { border-width: 1px; border-radius: 20px; backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); text-shadow: 0 1px 2px rgba(0, 0, 0, 0.5); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.7), 0 6px 16px rgba(0, 0, 0, 0.25); }
-    #{$ia} { background: rgba(255, 255, 255, 0.14); }
-    #{$us} { background: rgba(80, 170, 255, 0.35); }
-    #{$ia}::before, #{$us}::before, #{$ia}::after, #{$us}::after { content: none; }
-}
-
-.theme-laiton.theme-laiton {
-    --bulle-ia-bg: rgba(61, 98, 168, 0.78); --bulle-ia-text: #f6ecd0; --bulle-ia-border: #c9a96a; --bulle-pastille-ia: #3d62a8; --bulle-ia-action: #bfe3ff; --bulle-ia-icone: #f6ecd0; --bulle-trait: 3px;
-    --bulle-user-bg: rgba(120, 60, 30, 0.8); --bulle-user-text: #fbeede; --bulle-user-border: #b8683a; --bulle-pastille-user: #783c1e; --bulle-user-action: #a8f0d8; --bulle-user-icone: #fbeede;
-    #{$ia}, #{$us} { border: 4px solid transparent; border-image: linear-gradient(135deg, #f6e3a1, #a67c2e 35%, #f2d98a 55%, #8a6420) 1; border-radius: 0; }
-    #{$ia}::before, #{$us}::before, #{$ia}::after, #{$us}::after { @include deco-libre; width: 5px; height: 5px; border-radius: 50%; background: radial-gradient(circle at 30% 30%, #fff3c4, #8a6420); }
-    #{$ia}::before, #{$us}::before { left: -2px; top: -2px; }
-    #{$ia}::after, #{$us}::after { right: -2px; bottom: -2px; }
-}
-
-.theme-relief-doux.theme-relief-doux {
-    --bulle-ia-bg: #d9d2c8; --bulle-ia-text: #4b443c; --bulle-ia-border: #d9d2c8; --bulle-pastille-ia: #d9d2c8; --bulle-ia-icone: #4b443c; --bulle-trait: 0px;
-    --bulle-user-bg: #d8b58a; --bulle-user-text: #4b3a26; --bulle-user-border: #d8b58a; --bulle-pastille-user: #d8b58a; --bulle-user-icone: #4b3a26;
-    #{$ia}, #{$us} { border-width: 0; border-radius: 22px; box-shadow: 6px 6px 12px rgba(0, 0, 0, 0.35), -5px -5px 10px rgba(255, 255, 255, 0.55), inset 1px 1px 2px rgba(255, 255, 255, 0.7); }
-    #{$ia}::before, #{$us}::before, #{$ia}::after, #{$us}::after { content: none; }
-}
-
-.theme-onde-vapeur.theme-onde-vapeur {
-    --bulle-ia-text: #f2e9ff; --bulle-ia-border: #ff6ad5; --bulle-pastille-ia: #230f46; --bulle-ia-icone: #ff9be6; --bulle-trait: 2px;
-    --bulle-user-text: #e6fbff; --bulle-user-border: #3fe0f0; --bulle-pastille-user: #0f2346; --bulle-user-icone: #8ff1ff;
-    #{$ia}, #{$us} { border: 1px solid transparent; border-radius: 14px; }
-    #{$ia} { background: linear-gradient(#230f46, #230f46) padding-box, linear-gradient(90deg, #ff6ad5, #3fe0f0) border-box; }
-    #{$us} { background: linear-gradient(#0f2346, #0f2346) padding-box, linear-gradient(90deg, #3fe0f0, #ff6ad5) border-box; }
-    #{$ia}::before, #{$us}::before { content: none; }
-    #{$ia}::after, #{$us}::after { @include deco-libre; inset: 0; border-radius: 12px; background: repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.05) 0 1px, transparent 1px 3px); }
-}
-
-.theme-vert-encapsule.theme-vert-encapsule {
-    --bulle-ia-text: #ffffff; --bulle-ia-border: #d9ffe9; --bulle-pastille-ia: #2a9a68; --bulle-ia-icone: #ffffff; --bulle-trait: 2px;
-    --bulle-user-text: #3a2600; --bulle-user-border: #fff3c4; --bulle-pastille-user: #b88a1f; --bulle-user-icone: #3a2600;
-    #{$ia}, #{$us} { border-width: 1px; border-radius: 30px; }
-    #{$ia} { background: linear-gradient(180deg, rgba(90, 220, 150, 0.9), rgba(20, 120, 80, 0.9)); box-shadow: inset 0 3px 4px rgba(255, 255, 255, 0.6), inset 0 -4px 6px rgba(0, 60, 30, 0.5), 0 0 0 3px rgba(62, 207, 142, 0.35); }
-    #{$us} { background: linear-gradient(180deg, rgba(235, 205, 90, 0.95), rgba(150, 110, 20, 0.9)); box-shadow: inset 0 3px 4px rgba(255, 255, 255, 0.6), inset 0 -4px 6px rgba(80, 50, 0, 0.5), 0 0 0 3px rgba(212, 179, 74, 0.4); }
-    #{$ia}::before, #{$us}::before, #{$ia}::after, #{$us}::after { content: none; }
-}
-/* src/styles/base/_17-chat-bulles.scss */
-// Pastilles : moitié intérieure transparente, moitié extérieure de la couleur du bord de la bulle.
-.personnage-salutation-box {
-    --pastille: color-mix(in srgb, var(--bulle-ia-bg) 70%, transparent);
-    --pastille-haut: var(--pastille);
-}
-.personnage-user-box {
-    --pastille: color-mix(in srgb, var(--bulle-user-bg) 70%, transparent);
-    --pastille-haut: var(--pastille);
-}
-
-// Thèmes à fond particulier : --pastille = bord bas, --pastille-haut = bord haut.
-.theme-gelee {
-    .personnage-salutation-box { --pastille: rgba(205, 51, 125, 0.9); --pastille-haut: rgba(255, 185, 218, 0.93); }
-    .personnage-user-box { --pastille: rgba(26, 154, 141, 0.9); --pastille-haut: rgba(170, 246, 237, 0.93); }
-}
-.theme-givre {
-    .personnage-salutation-box { --pastille: rgba(65, 129, 200, 0.62); --pastille-haut: rgba(143, 211, 255, 0.55); }
-    .personnage-user-box { --pastille: rgba(180, 199, 218, 0.6); --pastille-haut: rgba(255, 255, 255, 0.6); }
-}
-.theme-verre-translucide {
-    .personnage-salutation-box { --pastille: rgba(255, 255, 255, 0.14); --pastille-haut: var(--pastille); }
-    .personnage-user-box { --pastille: rgba(80, 170, 255, 0.35); --pastille-haut: var(--pastille); }
-}
-.theme-onde-vapeur {
-    .personnage-salutation-box { --pastille: #230f46; --pastille-haut: #230f46; }
-    .personnage-user-box { --pastille: #0f2346; --pastille-haut: #0f2346; }
-}
-.theme-vert-encapsule {
-    .personnage-salutation-box { --pastille: rgba(20, 120, 80, 0.9); --pastille-haut: rgba(90, 220, 150, 0.9); }
-    .personnage-user-box { --pastille: rgba(150, 110, 20, 0.9); --pastille-haut: rgba(235, 205, 90, 0.95); }
-}
-
 .personnage-bubble .personnage-bubble-action-btn:not(.personnage-bubble-text-btn) {
-    background: linear-gradient(to bottom, transparent 50%, var(--pastille) 50%) !important;
     box-shadow: none;
     opacity: 1;
-
-    &::after {
-        border: 1px solid var(--champ-border-color);
-        clip-path: inset(50% 0 0 0);
-    }
 }
 
-.personnage-bubble .personnage-bubble-voix-haut.personnage-bubble-action-btn:not(.personnage-bubble-text-btn) {
-    background: linear-gradient(to top, transparent 50%, var(--pastille-haut) 50%) !important;
-
-    &::after {
-        clip-path: inset(0 0 50% 0);
-    }
-}
-
-.theme-gelee {
-    .personnage-salutation-box { --pastille: #cd337d; --pastille-haut: #ffb9da; }
-    .personnage-user-box { --pastille: #1a9a8d; --pastille-haut: #aaf6ed; }
-}
-/* src/styles/base/_17-chat-bulles.scss */
-// Pastilles opaques pour les autres thèmes : le bord de la bulle ne se voit plus à travers.
-.theme-cyberpunk, .theme-dentelle, .theme-gothique, .theme-laiton, .theme-relief-doux, .theme-givre, .theme-verre-translucide {
-    .personnage-salutation-box { --pastille: var(--bulle-pastille-ia); --pastille-haut: var(--bulle-pastille-ia); }
-    .personnage-user-box { --pastille: var(--bulle-pastille-user); --pastille-haut: var(--bulle-pastille-user); }
-}
-/* src/styles/base/_17-chat-bulles.scss */
+// ---------- 2. Forme d'une seule pièce (tous les thèmes sauf gelée) ----------
 .forme-bulle { display: none; }
 
-.theme-dentelle.theme-dentelle {
-    .create-box.personnage-bubble.personnage-bubble {
+.theme-cyberpunk, .theme-dentelle, .theme-gothique, .theme-givre, .theme-laiton,
+.theme-relief-doux, .theme-verre-translucide, .theme-onde-vapeur, .theme-vert-encapsule {
+    // Réglages par défaut, changés dans les blocs de thème : --forme-fond-ia / -user, --forme-bord-ia / -user.
+    #{$bulle} {
         background: transparent !important;
         border: 0 !important;
         outline: none !important;
@@ -772,231 +488,211 @@ $us: '.create-box.personnage-bubble.personnage-user-box';
         overflow: visible;
         z-index: -1;
         pointer-events: none;
-        stroke-width: 1px;
+        stroke-width: var(--forme-trait, 1px);
+        fill-opacity: var(--forme-opacite, 1);
     }
-    .personnage-salutation-box .forme-bulle { fill: var(--bulle-ia-bg); stroke: var(--bulle-ia-border); }
-    .personnage-user-box .forme-bulle { fill: var(--bulle-user-bg); stroke: var(--bulle-user-border); }
+    .personnage-salutation-box .forme-bulle { fill: var(--forme-fond-ia, var(--bulle-ia-bg)); stroke: var(--forme-bord-ia, var(--bulle-ia-border)); }
+    .personnage-user-box .forme-bulle { fill: var(--forme-fond-user, var(--bulle-user-bg)); stroke: var(--forme-bord-user, var(--bulle-user-border)); }
     .personnage-bubble-actions { left: 30px !important; }
     .personnage-bubble-voix-haut { left: 30px; }
-    .personnage-bubble .personnage-bubble-action-btn.personnage-bubble-action-btn:not(.personnage-bubble-text-btn) {
+    #{$icone} {
         background: transparent !important;
         &::after { content: none; }
     }
 }
+$coins: left top, right top, left bottom, right bottom;
 
-// Forme d'une seule pièce pour les autres thèmes.
-.theme-cyberpunk, .theme-gothique, .theme-givre, .theme-laiton, .theme-relief-doux, .theme-verre-translucide {
-    &.theme-cyberpunk, &.theme-gothique, &.theme-givre, &.theme-laiton, &.theme-relief-doux, &.theme-verre-translucide {
-        .create-box.personnage-bubble.personnage-bubble {
-            background: transparent !important;
-            border: 0 !important;
-            box-shadow: none !important;
-            backdrop-filter: none;
-            -webkit-backdrop-filter: none;
-            isolation: isolate;
-        }
-        .forme-bulle {
-            display: block;
-            position: absolute;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            overflow: visible;
-            z-index: -1;
-            pointer-events: none;
-            stroke-width: 1px;
-        }
-        .personnage-salutation-box .forme-bulle { fill: var(--bulle-ia-bg); stroke: var(--bulle-ia-border); }
-        .personnage-user-box .forme-bulle { fill: var(--bulle-user-bg); stroke: var(--bulle-user-border); }
-        .personnage-bubble-actions { left: 30px !important; }
-        .personnage-bubble-voix-haut { left: 30px; }
-        .personnage-bubble .personnage-bubble-action-btn.personnage-bubble-action-btn:not(.personnage-bubble-text-btn) {
-            background: transparent !important;
-            &::after { content: none; }
-        }
-    }
-}
-
-// Réglages particuliers
-.theme-cyberpunk .personnage-salutation-box .forme-bulle { filter: drop-shadow(0 0 4px #00e5ff); }
-.theme-cyberpunk .personnage-user-box .forme-bulle { filter: drop-shadow(0 0 4px #ff2bd6); }
-.theme-laiton.theme-laiton .forme-bulle { stroke-width: 3px; }
-.theme-relief-doux.theme-relief-doux .forme-bulle { filter: drop-shadow(5px 5px 6px rgba(0, 0, 0, 0.35)); }
-.theme-givre.theme-givre {
-    .personnage-salutation-box .forme-bulle { fill: rgba(65, 135, 205, 0.65); }
-    .personnage-user-box .forme-bulle { fill: rgba(200, 215, 230, 0.65); }
-}
-.theme-verre-translucide.theme-verre-translucide {
-    .personnage-salutation-box .forme-bulle { fill: rgba(255, 255, 255, 0.14); }
-    .personnage-user-box .forme-bulle { fill: rgba(80, 170, 255, 0.35); }
-}
-// Onde vapeur et vert encapsulé passent aussi à la forme d'une seule pièce.
-.theme-onde-vapeur.theme-onde-vapeur, .theme-vert-encapsule.theme-vert-encapsule {
-    .create-box.personnage-bubble.personnage-bubble {
-        background: transparent !important;
-        border: 0 !important;
-        box-shadow: none !important;
-        isolation: isolate;
-        &::after { content: none; }
-    }
-    .forme-bulle {
-        display: block;
-        position: absolute;
-        top: 0;
-        left: 0;
-        width: 100%;
-        height: 100%;
-        overflow: visible;
-        z-index: -1;
-        pointer-events: none;
-        stroke-width: 2px;
-    }
-    .personnage-bubble-actions { left: 30px !important; }
-    .personnage-bubble-voix-haut { left: 30px; }
-    .personnage-bubble .personnage-bubble-action-btn.personnage-bubble-action-btn:not(.personnage-bubble-text-btn) {
-        background: transparent !important;
-        &::after { content: none; }
-    }
-}
-.theme-onde-vapeur.theme-onde-vapeur {
-    .personnage-salutation-box .forme-bulle { fill: #230f46; stroke: #ff6ad5; }
-    .personnage-user-box .forme-bulle { fill: #0f2346; stroke: #3fe0f0; }
-}
-.theme-vert-encapsule.theme-vert-encapsule {
-    .personnage-salutation-box .forme-bulle { fill: #2a9a68; stroke: #d9ffe9; }
-    .personnage-user-box .forme-bulle { fill: #b88a1f; stroke: #fff3c4; }
-}
-
-// Transparence : plus le chiffre est petit, plus on voit le fond.
-.theme-cyberpunk, .theme-relief-doux, .theme-onde-vapeur, .theme-vert-encapsule {
-    .personnage-bubble .forme-bulle { fill-opacity: 0.65; }
-}
-
-// Verre : bulle utilisateur plus visible.
-.theme-verre-translucide.theme-verre-translucide.theme-verre-translucide .personnage-user-box .forme-bulle {
-    fill: rgba(80, 170, 255, 0.6);
-}
-
-// Verre translucide : fond de la bulle utilisateur.
-.theme-verre-translucide .personnage-bubble.personnage-user-box .forme-bulle path {
-    fill: rgba(30, 100, 185, 0.7) !important;
-    fill-opacity: 1 !important;
-}
-
-// Verre translucide : fond de la bulle de l'IA.
-.theme-verre-translucide .personnage-bubble.personnage-salutation-box .forme-bulle path {
-    fill: rgba(125, 140, 152, 0.7) !important;
-    fill-opacity: 1 !important;
-}
-
-// Bulle courte : assez large pour loger les trois icônes.
-.create-box.personnage-bubble.personnage-salutation-box:not(.personnage-typing),
-.create-box.personnage-bubble.personnage-user-box {
-    box-sizing: border-box;
-    min-width: 160px;
-}
-
-// Verre translucide : didascalies lisibles.
-.theme-verre-translucide.theme-verre-translucide {
-    --bulle-ia-action: #ffe9a8;
-    --bulle-user-action: #ffe9a8;
-}
-/* src/styles/base/_17-chat-bulles.scss */
-// Givre : un flocon à chaque coin.
-$flocon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M10 1V19M2.2 5.5L17.8 14.5M2.2 14.5L17.8 5.5' stroke='white' stroke-width='1.8' stroke-linecap='round'/%3E%3C/svg%3E");
-
-.theme-givre.theme-givre.theme-givre .create-box.personnage-bubble.personnage-bubble::after {
+// Pseudo-élément posé sur la bulle pour dessiner un décor.
+@mixin decor($inset) {
     content: '';
     position: absolute;
-    inset: -8px;
+    inset: $inset;
     pointer-events: none;
-    -webkit-mask: none;
-    mask: none;
-    background: $flocon top left, $flocon top right, $flocon bottom left, $flocon bottom right;
-    background-size: 18px 18px;
+}
+// Coins en équerre : couleur $c, longueur $s, épaisseur $w.
+@mixin equerres($c, $s: 12px, $w: 2px) {
+    @include decor(-4px);
+    background-image: linear-gradient($c, $c), linear-gradient($c, $c), linear-gradient($c, $c), linear-gradient($c, $c),
+        linear-gradient($c, $c), linear-gradient($c, $c), linear-gradient($c, $c), linear-gradient($c, $c);
+    background-position: 0 0, 0 0, 100% 0, 100% 0, 0 100%, 0 100%, 100% 100%, 100% 100%;
+    background-size: $s $w, $w $s, $s $w, $w $s, $s $w, $w $s, $s $w, $w $s;
     background-repeat: no-repeat;
-    filter: drop-shadow(0 0 3px #8fd3ff);
 }
 
-// Laiton : un rivet à chaque coin.
-$rivet: radial-gradient(circle at 35% 35%, #fff3c4, #8a6420 60%, transparent 70%);
+// ---------- 3. Thèmes (classe doublée pour passer devant les fichiers de thème) ----------
+.theme-cyberpunk.theme-cyberpunk {
+    --bulle-ia-bg: rgba(8, 10, 30, 0.78); --bulle-ia-text: #e8fcff; --bulle-ia-border: #00e5ff; --bulle-pastille-ia: #0a1230; --bulle-ia-action: #ff8fe9; --bulle-ia-icone: #00e5ff; --bulle-trait: 1px;
+    --bulle-user-bg: rgba(30, 8, 35, 0.78); --bulle-user-text: #ffe0f8; --bulle-user-border: #ff2bd6; --bulle-pastille-user: #240a2a; --bulle-user-action: #7fefff; --bulle-user-icone: #ff2bd6;
+    --forme-opacite: 0.65;
+    #{$ia}, #{$us} { border-radius: 3px; }
+    #{$ia} .forme-bulle { filter: drop-shadow(0 0 4px #00e5ff); }
+    #{$us} .forme-bulle { filter: drop-shadow(0 0 4px #ff2bd6); }
+    #{$ia}::before { @include equerres(#00e5ff); filter: drop-shadow(0 0 3px #00e5ff); }
+    #{$us}::before { @include equerres(#ff2bd6); filter: drop-shadow(0 0 3px #ff2bd6); }
+}
 
-.theme-laiton.theme-laiton.theme-laiton .create-box.personnage-bubble.personnage-bubble {
-    &::before {
+.theme-dentelle.theme-dentelle {
+    --bulle-ia-bg: rgba(243, 230, 208, 0.85); --bulle-ia-text: #4a2f3d; --bulle-ia-border: #b99a7a; --bulle-pastille-ia: #f3e6d0; --bulle-ia-action: #8a3a5c; --bulle-ia-icone: #4a2f3d; --bulle-trait: 1px;
+    --bulle-user-bg: rgba(122, 72, 92, 0.85); --bulle-user-text: #fbeee2; --bulle-user-border: #e0b8c4; --bulle-pastille-user: #7a485c; --bulle-user-action: #ffd27a; --bulle-user-icone: #fbeee2;
+    #{$ia}, #{$us} { border-radius: 18px; }
+    // Volutes : en haut (::before) et en bas (::after)
+    #{$ia}::before, #{$ia}::after, #{$us}::before, #{$us}::after {
+        @include decor(0);
+        -webkit-mask-repeat: no-repeat;
+        mask-repeat: no-repeat;
+        -webkit-mask-size: 22px 22px;
+        mask-size: 22px 22px;
+    }
+    #{$ia}::before, #{$ia}::after { background-color: var(--bulle-ia-border); }
+    #{$us}::before, #{$us}::after { background-color: var(--bulle-user-border); }
+    #{$ia}::before, #{$us}::before {
+        -webkit-mask-image: $volutes-haut;
+        mask-image: $volutes-haut;
+        -webkit-mask-position: top -6px left -6px, top -6px right -6px;
+        mask-position: top -6px left -6px, top -6px right -6px;
+    }
+    #{$ia}::after, #{$us}::after {
+        -webkit-mask-image: $volutes-bas;
+        mask-image: $volutes-bas;
+        -webkit-mask-position: bottom -6px left -6px, bottom -6px right -6px;
+        mask-position: bottom -6px left -6px, bottom -6px right -6px;
+    }
+}
+
+.theme-gothique.theme-gothique {
+    --bulle-ia-bg: rgba(25, 18, 34, 0.84); --bulle-ia-text: #ece8f4; --bulle-ia-border: #b8b8c8; --bulle-pastille-ia: #191222; --bulle-ia-icone: #ece8f4; --bulle-trait: 1px;
+    --bulle-user-bg: rgba(40, 14, 28, 0.84); --bulle-user-text: #f8e4ec; --bulle-user-border: #c04a74; --bulle-pastille-user: #280e1c; --bulle-user-icone: #f8e4ec;
+    #{$ia}, #{$us} { border-radius: 2px; }
+    #{$ia}::before { @include equerres(#b8b8c8, 14px, 2px); }
+    #{$us}::before { @include equerres(#c04a74, 14px, 2px); }
+}
+
+.theme-givre.theme-givre {
+    --bulle-ia-text: #eaf6ff; --bulle-ia-border: #8fd3ff; --bulle-pastille-ia: #4e8fcf; --bulle-ia-action: #ffe9a8; --bulle-ia-icone: #eaf6ff; --bulle-trait: 1px;
+    --bulle-user-text: #17324d; --bulle-user-border: #dfe9f2; --bulle-pastille-user: #cfdbe6; --bulle-user-action: #1f6fb8; --bulle-user-icone: #17324d;
+    --forme-fond-ia: rgba(65, 135, 205, 0.65); --forme-fond-user: rgba(200, 215, 230, 0.65);
+    #{$ia}, #{$us} { border-radius: 16px; }
+    // Un flocon à chaque coin
+    #{$bulle}::after {
+        @include decor(-8px);
+        background: $flocon top left, $flocon top right, $flocon bottom left, $flocon bottom right;
+        background-size: 18px 18px;
+        background-repeat: no-repeat;
+        filter: drop-shadow(0 0 3px #8fd3ff);
+    }
+}
+
+// Gelée garde sa méthode : pastilles colorées à moitié, pas de forme SVG.
+.theme-gelee.theme-gelee {
+    --bulle-ia-text: #ffffff; --bulle-ia-border: #ff7eb6; --bulle-pastille-ia: #eb5096; --bulle-ia-icone: #ffffff; --bulle-trait: 2px;
+    --bulle-user-text: #05423b; --bulle-user-border: #4fd8c4; --bulle-pastille-user: #28beaf; --bulle-user-icone: #05423b;
+    --bulle-ia-action: #4a0a2c; --bulle-user-action: #9c1566;
+    #{$ia}, #{$us} { border-width: 0; border-radius: 26px; }
+    #{$ia} {
+        --pastille: #cd337d; --pastille-haut: #ffb9da;
+        background: linear-gradient(180deg, rgba(255, 150, 200, 0.9), rgba(235, 80, 150, 0.85));
+        box-shadow: inset 0 6px 8px rgba(255, 255, 255, 0.55), inset 0 -6px 10px rgba(150, 0, 80, 0.35), 0 4px 10px rgba(0, 0, 0, 0.3);
+    }
+    #{$us} {
+        --pastille: #1a9a8d; --pastille-haut: #aaf6ed;
+        background: linear-gradient(180deg, rgba(120, 240, 225, 0.9), rgba(40, 190, 175, 0.85));
+        box-shadow: inset 0 6px 8px rgba(255, 255, 255, 0.55), inset 0 -6px 10px rgba(0, 90, 80, 0.35), 0 4px 10px rgba(0, 0, 0, 0.3);
+    }
+    // Reflet blanc en haut
+    #{$ia}::before, #{$us}::before {
         content: '';
         position: absolute;
-        inset: -5px;
-        width: auto;
-        height: auto;
-        border-radius: 0;
+        left: 16px;
+        right: 30px;
+        top: 5px;
+        height: 8px;
+        border-radius: 8px;
+        background: rgba(255, 255, 255, 0.55);
         pointer-events: none;
-        -webkit-mask: none;
-        mask: none;
+    }
+    #{$icone} {
+        background: linear-gradient(to bottom, transparent 50%, var(--pastille) 50%) !important;
+        &::after { border: 1px solid var(--champ-border-color); }
+    }
+    #{$icone}.personnage-bubble-voix-haut {
+        background: linear-gradient(to top, transparent 50%, var(--pastille-haut) 50%) !important;
+    }
+    // Une grosse bulle et une mini à chaque coin
+    .personnage-bubble .personnage-field-text::after {
+        background-image: $goutte, $goutte, $goutte, $goutte, $goutte, $goutte, $goutte, $goutte;
+        background-position: $coins, left 15px top, right 15px top, left 15px bottom, right 15px bottom;
+        background-size: 14px 14px, 14px 14px, 14px 14px, 14px 14px, 7px 7px, 7px 7px, 7px 7px, 7px 7px;
+    }
+}
+
+.theme-verre-translucide.theme-verre-translucide {
+    --bulle-ia-text: #ffffff; --bulle-ia-border: rgba(255, 255, 255, 0.65); --bulle-pastille-ia: #7d8c98; --bulle-ia-icone: #ffffff; --bulle-trait: 1px;
+    --bulle-user-text: #ffffff; --bulle-user-border: rgba(150, 215, 255, 0.95); --bulle-pastille-user: #4a86b8; --bulle-user-icone: #ffffff;
+    --bulle-ia-action: #ffe9a8; --bulle-user-action: #ffe9a8;
+    --forme-fond-ia: rgba(125, 140, 152, 0.7); --forme-fond-user: rgba(30, 100, 185, 0.7);
+    #{$ia}, #{$us} { border-radius: 20px; text-shadow: 0 1px 2px rgba(0, 0, 0, 0.5); }
+    // Éclats de lumière
+    .personnage-bubble .personnage-field-text::after {
+        background-image: $eclat, $eclat, $eclat, $eclat;
+        background-position: $coins;
+        background-size: 20px 20px;
+        filter: drop-shadow(0 0 3px #fff);
+    }
+}
+
+.theme-laiton.theme-laiton {
+    --bulle-ia-bg: rgba(61, 98, 168, 0.78); --bulle-ia-text: #f6ecd0; --bulle-ia-border: #c9a96a; --bulle-pastille-ia: #3d62a8; --bulle-ia-action: #bfe3ff; --bulle-ia-icone: #f6ecd0; --bulle-trait: 3px;
+    --bulle-user-bg: rgba(120, 60, 30, 0.8); --bulle-user-text: #fbeede; --bulle-user-border: #b8683a; --bulle-pastille-user: #783c1e; --bulle-user-action: #a8f0d8; --bulle-user-icone: #fbeede;
+    --forme-trait: 3px;
+    #{$ia}, #{$us} { border-radius: 0; }
+    // Un rivet à chaque coin
+    #{$bulle}::before {
+        @include decor(-5px);
         background: $rivet top left, $rivet top right, $rivet bottom left, $rivet bottom right;
         background-size: 10px 10px;
         background-repeat: no-repeat;
     }
-    &::after { content: none; }
 }
 
-// Motifs aux quatre coins pour les cinq thèmes restants.
-.theme-gelee, .theme-verre-translucide, .theme-relief-doux, .theme-onde-vapeur, .theme-vert-encapsule {
-    .personnage-bubble .personnage-field-text::after {
-        content: '';
-        position: absolute;
-        inset: -8px;
-        pointer-events: none;
-        background-repeat: no-repeat;
-    }
-}
-
-// Gelée : une grosse bulle et une mini à chaque coin.
-$goutte: radial-gradient(circle at 35% 30%, #fff 12%, rgba(255, 255, 255, 0.45) 35%, rgba(255, 255, 255, 0.15) 60%, #fff 66%, transparent 71%);
-.theme-gelee .personnage-bubble .personnage-field-text::after {
-    background-image: $goutte, $goutte, $goutte, $goutte, $goutte, $goutte, $goutte, $goutte;
-    background-position: left top, right top, left bottom, right bottom,
-    left 15px top, right 15px top, left 15px bottom, right 15px bottom;
-    background-size: 14px 14px, 14px 14px, 14px 14px, 14px 14px, 7px 7px, 7px 7px, 7px 7px, 7px 7px;
-}
-
-// Verre : éclats de lumière.
-$eclat: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M10 0Q11 9 20 10Q11 11 10 20Q9 11 0 10Q9 9 10 0Z' fill='white'/%3E%3C/svg%3E");
-.theme-verre-translucide .personnage-bubble .personnage-field-text::after {
-    background-image: $eclat, $eclat, $eclat, $eclat;
-    background-position: left top, right top, left bottom, right bottom;
-    background-size: 20px 20px;
-    filter: drop-shadow(0 0 3px #fff);
-}
-
-// Relief doux : boutons bombés de la teinte de la bulle.
-$bouton: radial-gradient(circle at 35% 35%, #fff, var(--bouton) 40%, rgba(0, 0, 0, 0.35) 66%, transparent 71%);
-.theme-relief-doux {
+.theme-relief-doux.theme-relief-doux {
+    --bulle-ia-bg: #d9d2c8; --bulle-ia-text: #4b443c; --bulle-ia-border: #d9d2c8; --bulle-pastille-ia: #d9d2c8; --bulle-ia-icone: #4b443c; --bulle-trait: 0px;
+    --bulle-user-bg: #d8b58a; --bulle-user-text: #4b3a26; --bulle-user-border: #d8b58a; --bulle-pastille-user: #d8b58a; --bulle-user-icone: #4b3a26;
+    --forme-opacite: 0.65;
+    #{$ia}, #{$us} { border-radius: 22px; }
+    .forme-bulle { filter: drop-shadow(5px 5px 6px rgba(0, 0, 0, 0.35)); }
+    // Boutons bombés
     .personnage-salutation-box { --bouton: #d9d2c8; }
     .personnage-user-box { --bouton: #d8b58a; }
     .personnage-bubble .personnage-field-text::after {
         background-image: $bouton, $bouton, $bouton, $bouton;
-        background-position: left top, right top, left bottom, right bottom;
+        background-position: $coins;
         background-size: 15px 15px;
     }
 }
 
-// Onde vapeur : étoiles néon roses et cyan.
-$rose: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M10 0L12 8L20 10L12 12L10 20L8 12L0 10L8 8Z' fill='%23ff6ad5'/%3E%3C/svg%3E");
-$cyan: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M10 0L12 8L20 10L12 12L10 20L8 12L0 10L8 8Z' fill='%233fe0f0'/%3E%3C/svg%3E");
-.theme-onde-vapeur .personnage-bubble .personnage-field-text::after {
-    background-image: $rose, $cyan, $cyan, $rose;
-    background-position: left top, right top, left bottom, right bottom;
-    background-size: 18px 18px;
-    filter: drop-shadow(0 0 3px #ff6ad5);
+.theme-onde-vapeur.theme-onde-vapeur {
+    --bulle-ia-text: #f2e9ff; --bulle-ia-border: #ff6ad5; --bulle-pastille-ia: #230f46; --bulle-ia-icone: #ff9be6; --bulle-trait: 2px;
+    --bulle-user-text: #e6fbff; --bulle-user-border: #3fe0f0; --bulle-pastille-user: #0f2346; --bulle-user-icone: #8ff1ff;
+    --forme-fond-ia: #230f46; --forme-fond-user: #0f2346; --forme-trait: 2px; --forme-opacite: 0.65;
+    #{$ia}, #{$us} { border-radius: 14px; }
+    // Étoiles néon
+    .personnage-bubble .personnage-field-text::after {
+        background-image: $rose, $cyan, $cyan, $rose;
+        background-position: $coins;
+        background-size: 18px 18px;
+        filter: drop-shadow(0 0 3px #ff6ad5);
+    }
 }
 
-// Vert encapsulé : capsules dorées en biais.
-$capsule-a: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Crect x='1' y='6' width='18' height='8' rx='4' fill='%23e8c457' stroke='%23fff3c4' transform='rotate(-45 10 10)'/%3E%3C/svg%3E");
-$capsule-b: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Crect x='1' y='6' width='18' height='8' rx='4' fill='%23e8c457' stroke='%23fff3c4' transform='rotate(45 10 10)'/%3E%3C/svg%3E");
-.theme-vert-encapsule .personnage-bubble .personnage-field-text::after {
-    background-image: $capsule-a, $capsule-b, $capsule-b, $capsule-a;
-    background-position: left top, right top, left bottom, right bottom;
-    background-size: 18px 18px;
+.theme-vert-encapsule.theme-vert-encapsule {
+    --bulle-user-action: #fffbe6;--bulle-ia-text: #ffffff; --bulle-ia-border: #d9ffe9; --bulle-pastille-ia: #2a9a68; --bulle-ia-icone: #ffffff; --bulle-trait: 2px;
+    --bulle-user-text: #3a2600; --bulle-user-border: #fff3c4; --bulle-pastille-user: #b88a1f; --bulle-user-icone: #3a2600;
+    --forme-fond-ia: #2a9a68; --forme-fond-user: #b88a1f; --forme-trait: 2px; --forme-opacite: 0.65;
+    #{$ia}, #{$us} { border-radius: 30px; }
+    // Capsules dorées
+    .personnage-bubble .personnage-field-text::after {
+        background-image: $capsule-a, $capsule-b, $capsule-b, $capsule-a;
+        background-position: $coins;
+        background-size: 18px 18px;
+    }
 }
-

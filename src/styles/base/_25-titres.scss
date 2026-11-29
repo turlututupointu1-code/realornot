@@ -87,13 +87,6 @@ $pages-titre: (
     transform: translate(calc(-50% + var(--icon-profil-dx) + 8%), calc(-50% + var(--icon-profil-dy) + 15%)) scale(var(--creer-icone-echelle, 1.5));
 }
 
-// --- cyberpunk (venait de _22-utilitaires.scss)
-// Cyberpunk : titres de bannière et textes des boutons PNG en bleu (comme la recherche), graisse normale.
-.theme-cyberpunk .create-banner-title .create-banner-text {
-    color: var(--search-bar-text-color);
-}
-.theme-cyberpunk .create-banner-title .create-banner-text { font-weight: 400 !important; }
-
 // --- ligne de titre de base + discussion avec l'IA (venait de _08-entete-fixe.scss)
 // Ligne « flèche retour + barre titre » (toutes les pages sauf la discussion avec l'IA) : même largeur que les boutons (85 %), flèche centrée sur la hauteur de la barre. Réglages par thème (facultatifs) :
 //   --titre-ecart    : espace entre la flèche et la barre (défaut 8px)
@@ -235,3 +228,16 @@ body .titre-ligne .nav-arrow-btn img.fleche-icone.fleche-icone {
 }
 body .titre-ligne .nav-arrow-btn.nav-arrow-continue img.fleche-icone.fleche-icone { transform: translate(var(--fleche-titre-dx, 0%), var(--fleche-titre-dy, 0%)); }
 /* <<< fleche-titre */
+
+/* >>> recherche */
+// Texte de la barre de recherche (mot « Recherche » et texte tapé), proportionnel à la barre (réglé par thème avec mise-en-page.sh).
+//   --recherche-x : début du texte, en % de la largeur ; --recherche-monte : monte le texte (cqw, 1 = 1 % de la largeur) ; --recherche-taille : taille (cqw)
+body .search-bar-wrapper { container-type: inline-size; }
+body .search-bar-wrapper .search-bar.search-bar {
+    padding-left: var(--recherche-x, 15%);
+    padding-top: 0;
+    padding-bottom: var(--recherche-monte, 5cqw);
+    font-size: var(--recherche-taille, 4.8cqw);
+}
+body .search-bar-wrapper .search-bar.search-bar::placeholder { font-size: inherit; }
+/* <<< recherche */

@@ -1,0 +1,30 @@
+// src/styles/base.scss
+// Point d'entrée : il ne contient plus de règles, seulement la liste des morceaux (dossier base/).
+// L'ORDRE COMPTE : en CSS, à priorité égale, la règle écrite en dernier gagne. Ne change pas l'ordre des lignes ci-dessous.
+// Pour modifier une règle, ouvre le morceau qui correspond (voir la 2e ligne de chaque fichier).
+
+@import 'base/01-variables';
+@import 'base/02-page';
+@import 'base/03-rencontre';
+@import 'base/04-accueil';
+@import 'base/05-burger';
+@import 'base/06-creer';
+@import 'base/07-progression';
+@import 'base/08-entete-fixe';
+@import 'base/09-camera-recadrage';
+@import 'base/10-details-personnage';
+@import 'base/11-page-moi';
+@import 'base/12-transitions';
+@import 'base/13-chat-saisie';
+@import 'base/14-choix-reponses';
+@import 'base/15-categories-genre-voix';
+@import 'base/16-popups';
+@import 'base/17-chat-bulles';
+@import 'base/18-voix';
+@import 'base/19-boutons-texte';
+@import 'base/20-telechargement';
+@import 'base/21-motifs';
+@import 'base/22-utilitaires';
+@import 'base/23-regles-themes';
+@import 'base/24-ajouts';
+@import 'base/25-titres';
