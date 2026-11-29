@@ -237,9 +237,14 @@ $dossier: 'vert-encapsule';
   /* <<< fleche-titre */
   /* >>> recherche */
   --recherche-x: 27.2%;
+  --recherche-largeur: 47%;
   --recherche-monte: 2.8cqw;
-  --recherche-taille: 10cqw;
+  --recherche-taille: 4.7cqw;
   /* <<< recherche */
+    /* >>> statut */
+    --statut-couleur: #1A1A2E; // couleur de la barre d'état / de navigation Android
+    --statut-style: dark; // icônes de la barre d'état : dark (fond sombre) ou light (fond clair)
+    /* <<< statut */
     --wallpaper: url('../images/#{$dossier}/fondecran.webp');
     --wallpaper-reel: url('../images/#{$dossier}/fondecran2.webp'); // fond d'écran du côté « Personne réelle » (choisi à la place de --wallpaper, voir base.scss)
     --img-search-bar: url('../images/#{$dossier}/recherche.webp');
@@ -343,3 +348,8 @@ $dossier: 'vert-encapsule';
     }
 }
 /* <<< deplace-_17-chat-bulles */
+
+/* >>> couleur-recherche */
+.theme-vert-encapsule .search-bar-wrapper .search-bar.search-bar,
+.theme-vert-encapsule .search-bar-wrapper .search-bar.search-bar::placeholder { color: #f9f06b; }
+/* <<< couleur-recherche */

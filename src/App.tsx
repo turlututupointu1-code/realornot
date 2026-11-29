@@ -13,16 +13,8 @@ import '@fontsource/audiowide/400.css';
 import './styles/base.scss';
 import './styles/fleches.css';
 import './styles/coque.scss';
-import './styles/dentelle.scss';
-import './styles/cyberpunk.scss';
-import './styles/gothique.scss';
-import './styles/givre.scss';
-import './styles/gelee.scss';
-import './styles/verre-translucide.scss';
-import './styles/laiton.scss';
-import './styles/relief-doux.scss';
-import './styles/onde-vapeur.scss';
-import './styles/vert-encapsule.scss';
+// Tous les thèmes (src/styles/<nom>.scss) sont chargés automatiquement ; base, admin et coque sont importés à part.
+import.meta.glob(['./styles/*.scss', '!./styles/{base,admin,coque}.scss'], { eager: true });
 import ModeReelGuard from './pages/ModeReelGuard';
 import TopBar from './components/TopBar';
 import UpdatePrompt from './components/UpdatePrompt';

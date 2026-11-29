@@ -236,10 +236,15 @@ $dossier: 'relief-doux';
   --fleche-titre-dy: 0%;
   /* <<< fleche-titre */
   /* >>> recherche */
-  --recherche-x: 15%;
-  --recherche-monte: 5cqw;
-  --recherche-taille: 4.8cqw;
+  --recherche-x: 22.7%;
+  --recherche-largeur: 66.5%;
+  --recherche-monte: 2.2cqw;
+  --recherche-taille: 5.6cqw;
   /* <<< recherche */
+    /* >>> statut */
+    --statut-couleur: #F0E6D6; // couleur de la barre d'état / de navigation Android
+    --statut-style: light; // icônes de la barre d'état : dark (fond sombre) ou light (fond clair)
+    /* <<< statut */
     --wallpaper: url('../images/#{$dossier}/fondecran.webp');
     --wallpaper-reel: url('../images/#{$dossier}/fondecran2.webp'); // fond d'écran du côté « Personne réelle » (choisi à la place de --wallpaper, voir base.scss)
     --img-search-bar: url('../images/#{$dossier}/recherche.webp');

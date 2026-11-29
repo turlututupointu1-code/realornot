@@ -231,10 +231,11 @@ body .titre-ligne .nav-arrow-btn.nav-arrow-continue img.fleche-icone.fleche-icon
 
 /* >>> recherche */
 // Texte de la barre de recherche (mot « Recherche » et texte tapé), proportionnel à la barre (réglé par thème avec mise-en-page.sh).
-//   --recherche-x : début du texte, en % de la largeur ; --recherche-monte : monte le texte (cqw, 1 = 1 % de la largeur) ; --recherche-taille : taille (cqw)
+//   --recherche-x : début du texte, en % de la largeur ; --recherche-largeur : largeur de la zone où l'on peut écrire (% de la barre) ; --recherche-monte : monte le texte (cqw, 1 = 1 % de la largeur) ; --recherche-taille : taille (cqw)
 body .search-bar-wrapper { container-type: inline-size; }
 body .search-bar-wrapper .search-bar.search-bar {
     padding-left: var(--recherche-x, 15%);
+    padding-right: max(0%, calc(100% - var(--recherche-x, 15%) - var(--recherche-largeur, 100%)));
     padding-top: 0;
     padding-bottom: var(--recherche-monte, 5cqw);
     font-size: var(--recherche-taille, 4.8cqw);

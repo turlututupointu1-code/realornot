@@ -3,24 +3,26 @@ import { Style } from '@capacitor/status-bar';
 import { translations } from '../i18n/translations';
 import type { Translations } from '../i18n/translations';
 
-// Registre central des thèmes : le seul endroit à modifier pour en ajouter
-// un (avec le fichier .scss correspondant et son import dans App.tsx).
-// - couleur/style : barre de statut Android (voir STATUT_PAR_THEME plus bas).
-// - dossier : nom du dossier dans src/images/, seulement si différent du nom
-//   du thème (ex. frosted -> givre). Omis = même nom que le thème.
-export const THEMES = {
-    dentelle: { couleur: '#F0E6D6', style: Style.Light },
-    gothique: { couleur: '#0a0a0a', style: Style.Dark },
-    cyberpunk: { couleur: '#1A1A2E', style: Style.Dark },
-    givre: { couleur: '#dceaf2', style: Style.Light },
-    gelee: { couleur: '#F0E6D6', style: Style.Light },
-    'verre-translucide': { couleur: '#0a0a0a', style: Style.Dark },
-    laiton: { couleur: '#1A1A2E', style: Style.Dark },
-    'relief-doux': { couleur: '#F0E6D6', style: Style.Light },
-    'onde-vapeur': { couleur: '#0a0a0a', style: Style.Dark },
-    'vert-encapsule': { couleur: '#1A1A2E', style: Style.Dark },
-} as const;
-export type ThemeName = keyof typeof THEMES;
+// Registre des thèmes : voir le bloc THEMES-AUTO ci-dessous (rien à déclarer à la main).
+// THEMES-AUTO (généré par themes-auto.sh) : plus aucune liste à tenir à jour.
+// Un thème = un fichier src/styles/<nom>.scss (avec .theme-#{$dossier}) + un dossier src/images/<nom>/ (contenant barre2.webp).
+// Ajouter un thème : copier laiton.scss en turlututu.scss (changer $dossier) et le dossier src/images/laiton en turlututu.
+// Dans le fichier du thème : --statut-couleur et --statut-style (dark ou light) = barre d'état / de navigation Android.
+const cssThemes = import.meta.glob(['../styles/*.scss', '!../styles/base.scss'], { eager: true, query: '?inline', import: 'default' }) as Record<string, string>;
+const dossiersImages = Object.keys(import.meta.glob('../images/*/barre2.webp'));
+export const THEMES: Record<string, { couleur: string; style: Style; dossier?: string }> = (() => {
+    const registre: Record<string, { couleur: string; style: Style; dossier?: string }> = {};
+    for (const [chemin, css] of Object.entries(cssThemes)) {
+        const nom = chemin.replace(/^.*\/([^/]+)\.scss$/, '$1');
+        if (!css.includes('.theme-' + nom)) continue;                       // pas un fichier de thème (admin, coque...)
+        if (!dossiersImages.some((d) => d.includes('/' + nom + '/'))) continue; // pas de dossier d'images : thème pas prêt
+        const couleur = /--statut-couleur:\s*(#[0-9a-fA-F]{3,8})/.exec(css)?.[1] ?? '#1A1A2E';
+        const sombre = (/--statut-style:\s*(dark|light)/.exec(css)?.[1] ?? 'dark') === 'dark';
+        registre[nom] = { couleur, style: sombre ? Style.Dark : Style.Light };
+    }
+    return registre;
+})();
+export type ThemeName = string;
 
 // Style des icônes (claires/sombres) et couleur de fond de la barre de
 // statut/navigation Android, pour qu'elles suivent le thème actif. Les
