@@ -51,11 +51,12 @@ const RencontreAjouterPhoto = lazy(() => import('./pages/RencontreAjouterPhoto')
 const RencontreVuesPage = lazy(() => import('./pages/RencontreVuesPage'));
 const RencontreMessagesPage = lazy(() => import('./pages/RencontreMessagesPage'));
 const RencontreConversationPage = lazy(() => import('./pages/RencontreConversationPage'));
+const RencontreDirectPage = lazy(() => import('./pages/RencontreDirectPage'));
 const AccueilChoixPage = lazy(() => import('./pages/AccueilChoixPage'));
 const TelechargerPage = lazy(() => import('./pages/TelechargerPage'));
 
 // Pages sans TopBar / BottomBar (flux de création plein écran)
-const HIDDEN_CHROME_PREFIXES = ['/creer', '/personnage', '/moi', '/admin', '/rencontre', '/mode-reel/messages', '/mode-reel/vues', '/mode-reel/photos', '/telecharger'];
+const HIDDEN_CHROME_PREFIXES = ['/creer', '/personnage', '/moi', '/admin', '/rencontre', '/mode-reel/direct', '/mode-reel/messages', '/mode-reel/vues', '/mode-reel/photos', '/telecharger'];
 
 // Position de scroll mémorisée par route, pour toutes les pages sauf
 // l'accueil (qui gère sa propre mémoire, plus fine, par catégorie+page dans
@@ -135,6 +136,7 @@ const AppContent: React.FC = () => {
                     <RouterDom.Route path="/mode-reel/vues" element={<ModeReelGuard><RencontreVuesPage /></ModeReelGuard>} />
                     <RouterDom.Route path="/mode-reel/messages" element={<ModeReelGuard><RencontreMessagesPage /></ModeReelGuard>} />
                     <RouterDom.Route path="/mode-reel/messages/:pseudo" element={<ModeReelGuard><RencontreConversationPage /></ModeReelGuard>} />
+                    <RouterDom.Route path="/mode-reel/direct/:pseudo" element={<ModeReelGuard><RencontreDirectPage /></ModeReelGuard>} />
                     <RouterDom.Route path="/creer" element={<CreatePhoto />} />
                     <RouterDom.Route path="/creer/generer" element={<GenererPhoto />} />
                     {/* TODO: remplacer par une vraie page de choix de style quand elle existera */}

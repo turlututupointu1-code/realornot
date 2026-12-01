@@ -349,6 +349,8 @@ export interface MessageRencontre {
     texte: string;
     date: string;
     lu: boolean;
+    photo?: string;
+    etat?: 'recu' | 'lu';
 }
 
 export interface ConversationRencontre {
@@ -369,7 +371,7 @@ export const obtenirCompteurMessagesRencontre = async (): Promise<{ nonLus: numb
     return reponse.json();
 };
 
-export const obtenirConversationsRencontre = async (): Promise<ConversationRencontre[]> => {
+const obtenirConversationsServeur = async (): Promise<ConversationRencontre[]> => {
     const token = chargerToken();
     const reponse = await fetch(`${SERVER_BASE_URL}/rencontre/conversations`, {
         headers: { Authorization: `Bearer ${token}` },
@@ -427,12 +429,12 @@ export const bloquerProfilRencontre = async (pseudo: string): Promise<void> => {
     }
 };
 
-export const signalerProfilRencontre = async (pseudo: string, motif: string): Promise<void> => {
+export const signalerProfilRencontre = async (pseudo: string, motif: string, preuves?: unknown[]): Promise<void> => {
     const token = chargerToken();
     const reponse = await fetch(`${SERVER_BASE_URL}/rencontre/signaler/${encodeURIComponent(pseudo)}`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
-        body: JSON.stringify({ motif }),
+        body: JSON.stringify({ motif, preuves }),
     });
     if (!reponse.ok) {
         const data = await reponse.json().catch(() => ({}));
@@ -456,3 +458,171 @@ export const contacterAdminRencontre = async (message: string, email?: string): 
         throw new Error((data as { error?: string }).error || `Erreur serveur (${reponse.status})`);
     }
 };
+
+// >>> direct
+// --- Discussion en direct (salon temporaire côté serveur, historique gardé sur le téléphone) -----
+export type EtatAutreDirect = 'en_ligne' | 'absent' | 'parti';
+
+export interface MessageDirect {
+    n: number;
+    id: string;
+    de: string;
+    texte: string;
+    date: string;
+    photo?: boolean;
+    // Photo en transit (data-URL) : rangée sur le téléphone, jamais dans l'historique texte.
+    donnees?: string;
+}
+
+export interface LectureDirect {
+    autre: EtatAutreDirect;
+    autreDepuisS: number | null;
+    autrePresent: boolean;
+    messages: MessageDirect[];
+    seq: number;
+}
+
+type ErreurDirect = Error & { status?: number };
+
+const erreurServeurDirect = async (reponse: Response): Promise<ErreurDirect> => {
+    const data = await reponse.json().catch(() => ({}));
+    const erreur: ErreurDirect = new Error((data as { error?: string }).error || `Erreur serveur (${reponse.status})`);
+    erreur.status = reponse.status;
+    return erreur;
+};
+
+// Lit les nouveaux messages (numéro > depuis) et renouvelle ma présence : à appeler toutes les ~1,5 s.
+export const lireDirect = async (autrePseudo: string, depuis: number): Promise<LectureDirect> => {
+    const token = chargerToken();
+    const reponse = await fetch(
+        `${SERVER_BASE_URL}/rencontre/direct/${encodeURIComponent(autrePseudo)}?depuis=${depuis}&_=${Date.now()}`,
+        { headers: { Authorization: `Bearer ${token}` }, cache: 'no-store' }
+    );
+    if (!reponse.ok) throw await erreurServeurDirect(reponse);
+    return reponse.json();
+};
+
+export const envoyerDirect = async (autrePseudo: string, texte: string): Promise<MessageDirect> => {
+    const token = chargerToken();
+    const reponse = await fetch(`${SERVER_BASE_URL}/rencontre/direct/${encodeURIComponent(autrePseudo)}/message`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+        body: JSON.stringify({ texte }),
+    });
+    if (!reponse.ok) throw await erreurServeurDirect(reponse);
+    return reponse.json();
+};
+
+export const envoyerPhotoDirect = async (autrePseudo: string, photo: string): Promise<MessageDirect> => {
+    const token = chargerToken();
+    const reponse = await fetch(`${SERVER_BASE_URL}/rencontre/direct/${encodeURIComponent(autrePseudo)}/photo`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+        body: JSON.stringify({ photo }),
+    });
+    if (!reponse.ok) throw await erreurServeurDirect(reponse);
+    return reponse.json();
+};
+
+// Sortie volontaire du salon (sans attendre la réponse, sans erreur si le réseau est coupé).
+export const quitterDirect = (autrePseudo: string): void => {
+    const token = chargerToken();
+    fetch(`${SERVER_BASE_URL}/rencontre/direct/${encodeURIComponent(autrePseudo)}/quitter`, {
+        method: 'POST',
+        headers: { Authorization: `Bearer ${token}` },
+        keepalive: true,
+    }).catch(() => {});
+};
+
+// L'autre personne m'attend-elle dans le salon ? (sert à animer le bouton « Direct »)
+export const statutDirect = async (autrePseudo: string): Promise<{ autreEnAttente: boolean }> => {
+    const token = chargerToken();
+    const reponse = await fetch(`${SERVER_BASE_URL}/rencontre/direct/${encodeURIComponent(autrePseudo)}/statut?_=${Date.now()}`, {
+        headers: { Authorization: `Bearer ${token}` },
+        cache: 'no-store',
+    });
+    if (!reponse.ok) throw await erreurServeurDirect(reponse);
+    return reponse.json();
+};
+// <<< direct
+
+import { chargerPseudo as chargerPseudoCourrier } from './pseudo';
+import { fusionnerConversationsLocales } from './courrierLocal';
+// >>> courrier
+// --- Courrier « vie privée » : photos, accusé de réception, conversations gardées sur le téléphone --------
+export const envoyerPhotoRencontre = async (destinataire: string, photo: string, texte = ''): Promise<MessageRencontre> => {
+    const token = chargerToken();
+    const reponse = await fetch(`${SERVER_BASE_URL}/rencontre/courrier-photo/${encodeURIComponent(destinataire)}`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+        body: JSON.stringify({ photo, texte }),
+    });
+    if (!reponse.ok) {
+        const data = await reponse.json().catch(() => ({}));
+        throw new Error((data as { error?: string }).error || `Erreur serveur (${reponse.status})`);
+    }
+    return reponse.json();
+};
+
+export const telechargerPhotoRencontre = async (nom: string): Promise<Blob> => {
+    const token = chargerToken();
+    const reponse = await fetch(`${SERVER_BASE_URL}/rencontre/courrier-photo/${encodeURIComponent(nom)}`, {
+        headers: { Authorization: `Bearer ${token}` },
+        cache: 'no-store',
+    });
+    if (!reponse.ok) throw new Error(`Erreur serveur (${reponse.status})`);
+    return reponse.blob();
+};
+
+// Le téléphone confirme qu'il a gardé ces messages : le serveur les efface.
+export const accuserReceptionRencontre = async (autre: string, ids: string[]): Promise<void> => {
+    const token = chargerToken();
+    const reponse = await fetch(`${SERVER_BASE_URL}/rencontre/courrier-recus/${encodeURIComponent(autre)}`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+        body: JSON.stringify({ ids }),
+    });
+    if (!reponse.ok) throw new Error(`Erreur serveur (${reponse.status})`);
+};
+
+// Le destinataire a ouvert ces mails : l'expéditeur verra « lu ».
+export const accuserLectureRencontre = async (autre: string, ids: string[]): Promise<void> => {
+    const token = chargerToken();
+    const reponse = await fetch(`${SERVER_BASE_URL}/rencontre/courrier-lus/${encodeURIComponent(autre)}`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+        body: JSON.stringify({ ids }),
+    });
+    if (!reponse.ok) throw new Error(`Erreur serveur (${reponse.status})`);
+};
+
+// Pour mes mails envoyés à `autre` : lesquels ont été reçus ou lus ? (le serveur ne les renvoie qu'une fois)
+export const lireAccusesRencontre = async (autre: string): Promise<Record<string, 'recu' | 'lu'>> => {
+    const token = chargerToken();
+    const reponse = await fetch(`${SERVER_BASE_URL}/rencontre/courrier-accuses/${encodeURIComponent(autre)}?_=${Date.now()}`, {
+        headers: { Authorization: `Bearer ${token}` },
+        cache: 'no-store',
+    });
+    if (!reponse.ok) throw new Error(`Erreur serveur (${reponse.status})`);
+    const data = (await reponse.json()) as { etats?: Record<string, 'recu' | 'lu'> };
+    return data.etats ?? {};
+};
+
+const filtrerConversationsRencontre = async (pseudos: string[]): Promise<string[]> => {
+    const token = chargerToken();
+    const reponse = await fetch(`${SERVER_BASE_URL}/rencontre/courrier-filtrer`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+        body: JSON.stringify({ pseudos }),
+    });
+    if (!reponse.ok) throw new Error(`Erreur serveur (${reponse.status})`);
+    const data = (await reponse.json()) as { valides?: string[] };
+    return data.valides ?? [];
+};
+
+// Liste des conversations : celles du serveur (mails en attente) + celles que le téléphone a gardées.
+export const obtenirConversationsRencontre = async (): Promise<ConversationRencontre[]> => {
+    const serveur = await obtenirConversationsServeur();
+    return fusionnerConversationsLocales(chargerPseudoCourrier() ?? '', serveur, filtrerConversationsRencontre);
+};
+// <<< courrier

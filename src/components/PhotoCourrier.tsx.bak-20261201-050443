@@ -1,0 +1,26 @@
+/* src/components/PhotoCourrier.tsx */
+import React, { useEffect, useState } from 'react';
+import { lirePhoto } from '../utils/courrierLocal';
+
+// Photo d'un mail : lue sur le téléphone (IndexedDB), jamais depuis le serveur à l'affichage.
+const PhotoCourrier: React.FC<{ id: string }> = ({ id }) => {
+    const [url, setUrl] = useState<string | null>(null);
+    useEffect(() => {
+        let annule = false;
+        let objet: string | null = null;
+        lirePhoto(id).then((blob) => {
+            if (annule || !blob) return;
+            objet = URL.createObjectURL(blob);
+            setUrl(objet);
+        });
+        return () => {
+            annule = true;
+            if (objet) URL.revokeObjectURL(objet);
+        };
+    }, [id]);
+    if (!url) return null;
+    return <img className="mail-photo" src={url} alt="" />;
+};
+
+export default PhotoCourrier;
+

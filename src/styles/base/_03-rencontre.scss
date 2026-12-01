@@ -186,3 +186,145 @@
 .rencontre-btn-enregistrer {
     margin-top: 24px;
 }
+
+/* >>> direct */
+// Discussion en direct : bouton « Direct » de la conversation par mail et bandeau d'état de la page « Direct ».
+// La couleur de l'animation est réglée par thème (--direct-attente-couleur, dans le fichier du thème).
+.rencontre-direct-btn {
+    margin-right: 6px;
+}
+.rencontre-direct-btn.rencontre-direct-btn--attente {
+    border-color: var(--direct-attente-couleur, #7cfc9a);
+    animation: rencontre-direct-pulse 1.4s ease-in-out infinite;
+}
+@keyframes rencontre-direct-pulse {
+    0%, 100% { box-shadow: 0 0 0 0 transparent; }
+    50% { box-shadow: 0 0 10px 3px var(--direct-attente-couleur, #7cfc9a); }
+}
+.rencontre-direct-bandeau {
+    text-align: center;
+    font-size: 0.85em;
+    margin: 6px 0;
+    padding: 6px 10px;
+    color: var(--direct-bandeau-couleur, #ff0000);
+    font-weight: 700;
+}
+/* <<< direct */
+
+/* >>> mail-actions */
+// Page mail : boutons Direct / Bloquer / Signaler sur une ligne sous le titre.
+// Seuls les 3 boutons de la ligne sont touchés (pas les fenêtres Bloquer / Signaler qui s'ouvrent depuis cette ligne).
+.rencontre-mail-actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: center;
+    gap: 3%;
+    width: 100%;
+    margin: 2% 0 3%;
+}
+.rencontre-mail-actions > .rencontre-header-actions {
+    display: contents;
+}
+.rencontre-mail-actions > button,
+.rencontre-mail-actions > .rencontre-header-actions > button {
+    position: static;
+    margin: 0;
+    font-size: min(4.6vw, 26px);
+    padding: 0.45em 1.3em;
+    white-space: nowrap;
+}
+/* <<< mail-actions */
+
+/* >>> signaler-motifs */
+// Motifs de la fenêtre « Signaler » ouverte depuis la page mail : même rendu image que .signaler-page (page de l'IA).
+.profil-recommencer-confirmation .signaler-motif-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-sizing: border-box;
+    width: 80%;
+    align-self: center;
+    aspect-ratio: 400 / 113;
+    padding: 0 14%;
+    border: none;
+    border-radius: 0;
+    background: var(--img-btn-annuler) center / 100% 100% no-repeat;
+    color: #fff;
+    text-shadow: 0 1px 3px rgba(0, 0, 0, 0.8);
+    line-height: 1.15;
+    cursor: pointer;
+}
+.profil-recommencer-confirmation .signaler-motif-btn-actif {
+    background-image: var(--img-btn-continuer);
+}
+/* <<< signaler-motifs */
+
+/* >>> mail-cartes */
+// Page mail : chaque mail est une image (reçu / lu / envoyé) avec sa date ; tailles en % de la largeur, texte en vw plafonné.
+.mail-carte {
+    display: flex;
+    flex-direction: column;
+    gap: 2%;
+    width: 100%;
+    margin-bottom: 4%;
+}
+.mail-carte-entete {
+    display: flex;
+    align-items: center;
+    gap: 4%;
+    width: 100%;
+    padding: 0;
+    border: none;
+    background: none;
+    color: var(--box-text, inherit);
+    text-align: left;
+    cursor: pointer;
+}
+.mail-carte--moi .mail-carte-entete {
+    flex-direction: row-reverse;
+    text-align: right;
+}
+.mail-carte-image {
+    width: 22%;
+    height: auto;
+    flex-shrink: 0;
+}
+.mail-carte-date {
+    font-size: min(3.8vw, 18px);
+}
+.mail-carte--nonlu .mail-carte-date {
+    font-weight: 700;
+}
+.mail-carte-texte {
+    margin: 0;
+}
+/* <<< mail-cartes */
+
+/* >>> mail-photo */
+// Photos des mails (tailles en % de la largeur) et bouton photo de la barre de saisie.
+.mail-photo {
+    display: block;
+    width: 100%;
+    height: auto;
+    margin-top: 2%;
+    border-radius: 3%;
+}
+.rencontre-photo-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+}
+.rencontre-photo-btn img {
+    width: 100%;
+    height: auto;
+}
+.mail-etat {
+    display: block;
+    margin-top: 2%;
+    font-size: min(3.2vw, 14px);
+    opacity: 0.8;
+    text-align: right;
+}
+/* <<< mail-photo */

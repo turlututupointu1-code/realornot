@@ -57,6 +57,9 @@ export interface ThemeAssets {
     recherche: string;
     fond: string;
     fondecran: string;
+    mailRecu: string;
+    mailLu: string;
+    mailEnvoi: string;
 }
 
 function buildAssets(theme: ThemeName): ThemeAssets {
@@ -91,6 +94,9 @@ function buildAssets(theme: ThemeName): ThemeAssets {
         recherche: img(theme, 'recherche'),
         fond: img(theme, 'fond'),
         fondecran: img(theme, 'fondecran'),
+        mailRecu: img(theme, 'recu'),
+        mailLu: img(theme, 'lu'),
+        mailEnvoi: img(theme, 'envoi'),
     };
 }
 

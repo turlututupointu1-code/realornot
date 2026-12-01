@@ -1858,13 +1858,16 @@ def rencontre_signaler(pseudo):
     if motif not in MOTIFS_SIGNALEMENT_RENCONTRE:
         return jsonify({"error": "Motif invalide."}), 400
 
+    id_signalement = secrets.token_hex(8)
+    preuves = courrier_lire_preuves(data.get("preuves"), id_signalement)
     signalement = {
-        "id": secrets.token_hex(8),
+        "id": id_signalement,
         "type": "profil",
         "de": compte["pseudo"],
         "cible": pseudo,
         "motif": motif,
         "message": None,
+        "preuves": preuves,
         "date": datetime.utcnow().isoformat(),
     }
     with rencontre_signalements_lock:
@@ -2031,7 +2034,7 @@ def rencontre_conversations():
         conversations.append({
             "pseudo": autre,
             "prenom": prenom_pour_pseudo(profils, autre),
-            "dernierMessage": dernier["texte"],
+            "dernierMessage": dernier["texte"] or "📷",
             "dernierDe": dernier["de"],
             "date": dernier["date"],
             "nonLus": non_lus,
@@ -2121,6 +2124,451 @@ def rencontre_messages_envoyer(destinataire):
         save_rencontre_messages(messages)
 
     return jsonify(message), 201
+
+
+# >>> courrier-prive
+# Courrier entre deux vrais comptes, version « vie privée » :
+#  - un mail ou une photo n'est gardé sur le serveur que jusqu'à ce que le destinataire l'ait reçu sur son téléphone
+#    (le téléphone confirme avec /rencontre/courrier-recus : le serveur efface alors le texte et la photo) ;
+#  - les photos sont recompressées en JPEG (métadonnées, position GPS comprises, supprimées) ;
+#  - un signalement peut joindre les derniers messages (preuves) envoyés par le téléphone de la personne qui signale.
+import base64 as _b64_courrier
+COURRIER_PHOTOS_DIR = os.path.join(CREATIONS_DIR, "rencontre_courrier_photos")
+COURRIER_PREUVES_DIR = os.path.join(CREATIONS_DIR, "rencontre_preuves")
+COURRIER_NOM_PHOTO_RE = re.compile(r"^[0-9a-f]{16}\.jpg$")
+COURRIER_PHOTO_MAX_OCTETS = 8 * 1024 * 1024
+COURRIER_PREUVES_MAX = 10
+
+
+# Accusés de réception / de lecture : le serveur ne garde que « ce message (identifiant) a été reçu / lu », jamais son contenu.
+# L'expéditeur les récupère, puis ils sont effacés. Les plus vieux (30 jours) sont purgés.
+COURRIER_ACCUSES_PATH = os.path.join(CREATIONS_DIR, "rencontre_accuses.json")
+COURRIER_ACCUSES_MAX_S = 30 * 24 * 3600
+courrier_accuses_lock = threading.Lock()
+
+
+def _courrier_charger_accuses():
+    import time as _t
+    try:
+        with open(COURRIER_ACCUSES_PATH, "r", encoding="utf-8") as f:
+            accuses = json.load(f)
+    except (OSError, ValueError):
+        return {}
+    if not isinstance(accuses, dict):
+        return {}
+    limite = _t.time() - COURRIER_ACCUSES_MAX_S
+    return {i: a for i, a in accuses.items() if isinstance(a, dict) and a.get("t", 0) >= limite}
+
+
+def _courrier_sauver_accuses(accuses):
+    with open(COURRIER_ACCUSES_PATH, "w", encoding="utf-8") as f:
+        json.dump(accuses, f)
+
+
+def _courrier_photo_vers_fichier(data_url, dossier):
+    """Décode une photo envoyée en data-URL, la recompresse en JPEG (max 1600 px) et la range dans `dossier`. Retourne le nom du fichier."""
+    if not isinstance(data_url, str) or "," not in data_url:
+        raise ValueError("Photo invalide.")
+    brut = data_url.split(",", 1)[1]
+    if len(brut) > COURRIER_PHOTO_MAX_OCTETS * 4 // 3 + 16:
+        raise ValueError("Photo trop lourde.")
+    try:
+        octets = _b64_courrier.b64decode(brut, validate=False)
+        image = Image.open(io.BytesIO(octets))
+        image.load()
+    except Exception:
+        raise ValueError("Photo illisible.")
+    image = image.convert("RGB")
+    image.thumbnail((1600, 1600))
+    os.makedirs(dossier, exist_ok=True)
+    nom = secrets.token_hex(8) + ".jpg"
+    image.save(os.path.join(dossier, nom), format="JPEG", quality=82, optimize=True)
+    return nom
+
+
+def _courrier_supprimer_photo(nom):
+    if nom and COURRIER_NOM_PHOTO_RE.match(str(nom)):
+        try:
+            os.remove(os.path.join(COURRIER_PHOTOS_DIR, nom))
+        except OSError:
+            pass
+
+
+def courrier_lire_preuves(brut, id_signalement):
+    """Valide et range les preuves jointes à un signalement (texte + photo éventuelle). Retourne la liste à enregistrer."""
+    if not isinstance(brut, list):
+        return []
+    preuves = []
+    for i, p in enumerate(brut[:COURRIER_PREUVES_MAX]):
+        if not isinstance(p, dict):
+            continue
+        preuve = {
+            "de": str(p.get("de") or "")[:80],
+            "texte": str(p.get("texte") or "")[:2000],
+            "date": str(p.get("date") or "")[:40],
+            "photo": None,
+        }
+        if p.get("photo"):
+            try:
+                preuve["photo"] = _courrier_photo_vers_fichier(p["photo"], COURRIER_PREUVES_DIR)
+            except ValueError:
+                preuve["photo"] = None
+        preuves.append(preuve)
+    return preuves
+
+
+def _courrier_destinataire_valide(compte, destinataire):
+    """Retourne None si on peut écrire à `destinataire`, sinon (reponse, code)."""
+    if compte["pseudo"] == destinataire:
+        return jsonify({"error": "Impossible de s'envoyer un message à soi-même."}), 400
+    with blocages_lock:
+        if est_bloque(load_rencontre_blocages(), compte["pseudo"], destinataire):
+            return jsonify({"error": "Impossible d'envoyer un message à ce compte."}), 403
+    with comptes_lock:
+        comptes = load_comptes()
+        if trouver_compte(comptes, destinataire) is None:
+            return jsonify({"error": "Destinataire introuvable."}), 404
+        if destinataire in pseudos_en_attente_suppression(comptes):
+            return jsonify({"error": "Impossible d'envoyer un message à ce compte."}), 403
+    return None
+
+
+@app.route("/rencontre/courrier-photo/<destinataire>", methods=["POST", "OPTIONS"])
+def courrier_envoyer_photo(destinataire):
+    if request.method == "OPTIONS":
+        return '', 204
+    compte = compte_authentifie()
+    if compte is None:
+        return jsonify({"error": "Non autorisé."}), 401
+    refus = _courrier_destinataire_valide(compte, destinataire)
+    if refus is not None:
+        return refus
+    data = request.get_json(silent=True) or {}
+    texte = (data.get("texte") or "").strip()[:2000]
+    try:
+        nom = _courrier_photo_vers_fichier(data.get("photo"), COURRIER_PHOTOS_DIR)
+    except ValueError as e:
+        return jsonify({"error": str(e)}), 400
+    message = {
+        "id": secrets.token_hex(8),
+        "de": compte["pseudo"],
+        "a": destinataire,
+        "texte": texte,
+        "photo": nom,
+        "date": datetime.utcnow().isoformat(),
+        "lu": False,
+    }
+    with messages_lock:
+        messages = load_rencontre_messages()
+        messages.append(message)
+        save_rencontre_messages(messages)
+    return jsonify(message), 201
+
+
+@app.route("/rencontre/courrier-photo/<nom>", methods=["GET", "OPTIONS"])
+def courrier_lire_photo(nom):
+    # Seuls l'expéditeur et le destinataire du message peuvent télécharger sa photo.
+    if request.method == "OPTIONS":
+        return '', 204
+    compte = compte_authentifie()
+    if compte is None:
+        return jsonify({"error": "Non autorisé."}), 401
+    if not COURRIER_NOM_PHOTO_RE.match(nom):
+        return jsonify({"error": "Photo introuvable."}), 404
+    with messages_lock:
+        messages = load_rencontre_messages()
+    moi = compte["pseudo"]
+    if not any(m.get("photo") == nom and moi in (m["de"], m["a"]) for m in messages):
+        return jsonify({"error": "Photo introuvable."}), 404
+    chemin = os.path.join(COURRIER_PHOTOS_DIR, nom)
+    if not os.path.exists(chemin):
+        return jsonify({"error": "Photo introuvable."}), 404
+    from flask import send_file as _send_file_courrier
+    reponse = _send_file_courrier(chemin, mimetype="image/jpeg", max_age=0)
+    reponse.headers["Cache-Control"] = "no-store"
+    return reponse
+
+
+@app.route("/rencontre/courrier-recus/<autre>", methods=["POST", "OPTIONS"])
+def courrier_accuser_reception(autre):
+    # Le téléphone confirme qu'il a bien gardé ces messages : le serveur les efface (texte et photo).
+    if request.method == "OPTIONS":
+        return '', 204
+    compte = compte_authentifie()
+    if compte is None:
+        return jsonify({"error": "Non autorisé."}), 401
+    data = request.get_json(silent=True) or {}
+    ids = data.get("ids")
+    if not isinstance(ids, list):
+        return jsonify({"error": "Liste invalide."}), 400
+    ids = {str(i) for i in ids[:500]}
+    moi = compte["pseudo"]
+    with messages_lock:
+        messages = load_rencontre_messages()
+        a_effacer = [m for m in messages if m["id"] in ids and m["a"] == moi and m["de"] == autre]
+        if a_effacer:
+            import time as _t
+            with courrier_accuses_lock:
+                accuses = _courrier_charger_accuses()
+                for m in a_effacer:
+                    ancien = accuses.get(m["id"], {})
+                    accuses[m["id"]] = {"de": m["de"], "a": m["a"], "etat": ancien.get("etat") or "recu", "t": _t.time()}
+                _courrier_sauver_accuses(accuses)
+            restants = [m for m in messages if m not in a_effacer]
+            save_rencontre_messages(restants)
+    for m in a_effacer:
+        _courrier_supprimer_photo(m.get("photo"))
+    return jsonify({"supprimes": len(a_effacer)})
+
+
+@app.route("/rencontre/courrier-lus/<autre>", methods=["POST", "OPTIONS"])
+def courrier_signaler_lecture(autre):
+    # Le destinataire a ouvert ces mails : l'expéditeur (autre) pourra voir « lu ».
+    if request.method == "OPTIONS":
+        return '', 204
+    compte = compte_authentifie()
+    if compte is None:
+        return jsonify({"error": "Non autorisé."}), 401
+    data = request.get_json(silent=True) or {}
+    ids = data.get("ids")
+    if not isinstance(ids, list):
+        return jsonify({"error": "Liste invalide."}), 400
+    import time as _t
+    with courrier_accuses_lock:
+        accuses = _courrier_charger_accuses()
+        for i in ids[:500]:
+            accuses[str(i)[:40]] = {"de": autre, "a": compte["pseudo"], "etat": "lu", "t": _t.time()}
+        _courrier_sauver_accuses(accuses)
+    return jsonify({"ok": True})
+
+
+@app.route("/rencontre/courrier-accuses/<autre>", methods=["GET", "OPTIONS"])
+def courrier_lire_accuses(autre):
+    # Pour mes mails envoyés à `autre` : lesquels ont été reçus / lus ? (récupérés une fois, puis effacés du serveur)
+    if request.method == "OPTIONS":
+        return '', 204
+    compte = compte_authentifie()
+    if compte is None:
+        return jsonify({"error": "Non autorisé."}), 401
+    moi = compte["pseudo"]
+    with courrier_accuses_lock:
+        accuses = _courrier_charger_accuses()
+        miens = {i: a for i, a in accuses.items() if a.get("de") == moi and a.get("a") == autre}
+        if miens:
+            for i in miens:
+                del accuses[i]
+            _courrier_sauver_accuses(accuses)
+    return jsonify({"etats": {i: a.get("etat") for i, a in miens.items()}})
+
+
+@app.route("/rencontre/courrier-filtrer", methods=["POST", "OPTIONS"])
+def courrier_filtrer_conversations():
+    # Parmi les conversations gardées sur le téléphone, lesquelles sont encore visibles (ni bloquées, ni compte en attente de suppression) ?
+    if request.method == "OPTIONS":
+        return '', 204
+    compte = compte_authentifie()
+    if compte is None:
+        return jsonify({"error": "Non autorisé."}), 401
+    data = request.get_json(silent=True) or {}
+    pseudos = data.get("pseudos")
+    if not isinstance(pseudos, list):
+        return jsonify({"error": "Liste invalide."}), 400
+    pseudos = [str(p) for p in pseudos[:200]]
+    with blocages_lock:
+        blocages = load_rencontre_blocages()
+    with comptes_lock:
+        comptes = load_comptes()
+        en_attente = pseudos_en_attente_suppression(comptes)
+        valides = [p for p in pseudos
+                   if p != compte["pseudo"] and not est_bloque(blocages, compte["pseudo"], p)
+                   and p not in en_attente and trouver_compte(comptes, p) is not None]
+    return jsonify({"valides": valides})
+# <<< courrier-prive
+
+
+# >>> direct-rencontre
+# Discussion en direct entre deux vrais comptes (bouton « Direct » de la conversation par mail).
+# Salon TEMPORAIRE, uniquement en mémoire : rien n'est écrit sur le disque, tout disparaît quand les deux personnes sont parties
+# (ou au redémarrage du serveur). L'historique est gardé par chaque téléphone. Une seule instance du serveur (pas de plusieurs workers).
+# Présence : chaque lecture (toutes les ~1,5 s) renouvelle un « signe de vie ». L'autre personne est :
+#   « en_ligne » si son dernier signe de vie date de moins de DIRECT_EN_LIGNE_S secondes ;
+#   « absent »  jusqu'à DIRECT_ABSENT_MAX_S secondes (elle est partie un moment : toilettes, pizza, appli en arrière-plan...) : le salon l'attend ;
+#   « parti »   au-delà, ou si elle a quitté la discussion (bouton retour). Les messages envoyés pendant son absence l'attendent dans le salon.
+import time as _time_direct
+DIRECT_EN_LIGNE_S = 10
+DIRECT_ABSENT_MAX_S = 1800   # 30 minutes
+DIRECT_MAX_MESSAGES = 300
+DIRECT_MAX_CARACTERES = 1000
+DIRECT_PURGE_S = 7200       # salon effacé 2 h après la dernière activité
+direct_lock = threading.Lock()
+direct_salons = {}   # clé = "pseudoA|pseudoB" (triés) -> {"presence": {pseudo: t}, "messages": [...], "seq": n, "maj": t}
+
+
+def _direct_cle(a, b):
+    return "|".join(sorted([a, b]))
+
+
+def _direct_purger(maintenant):
+    for cle in [c for c, s in direct_salons.items() if maintenant - s["maj"] > DIRECT_PURGE_S]:
+        del direct_salons[cle]
+
+
+def _direct_verifier(autre):
+    """Compte authentifié + autre personne valide (existe, ni bloquée ni en attente de suppression). Retourne (compte, erreur_reponse)."""
+    compte = compte_authentifie()
+    if compte is None:
+        return None, (jsonify({"error": "Non autorisé."}), 401)
+    if compte["pseudo"] == autre:
+        return None, (jsonify({"error": "Impossible de discuter avec soi-même."}), 400)
+    with blocages_lock:
+        if est_bloque(load_rencontre_blocages(), compte["pseudo"], autre):
+            return None, (jsonify({"error": "Impossible de discuter avec ce compte."}), 403)
+    with comptes_lock:
+        comptes = load_comptes()
+        if trouver_compte(comptes, autre) is None:
+            return None, (jsonify({"error": "Personne introuvable."}), 404)
+        if autre in pseudos_en_attente_suppression(comptes):
+            return None, (jsonify({"error": "Impossible de discuter avec ce compte."}), 403)
+    return compte, None
+
+
+def _direct_etat(salon, moi, autre, depuis, maintenant):
+    vu = salon["presence"].get(autre)
+    age = None if vu is None else maintenant - vu
+    if age is None or age > DIRECT_ABSENT_MAX_S:
+        etat = "parti"
+    elif age <= DIRECT_EN_LIGNE_S:
+        etat = "en_ligne"
+    else:
+        etat = "absent"
+    return {
+        "autre": etat,
+        "autreDepuisS": None if age is None else int(age),
+        "autrePresent": etat == "en_ligne",
+        # L'expéditeur n'a pas besoin qu'on lui renvoie sa propre photo.
+        "messages": [m if m["de"] != moi else {k: v for k, v in m.items() if k != "donnees"}
+                     for m in salon["messages"] if m["n"] > depuis],
+        "seq": salon["seq"],
+    }
+
+
+@app.route("/rencontre/direct/<autre>", methods=["GET", "OPTIONS"])
+def rencontre_direct_lire(autre):
+    # Renouvelle ma présence et renvoie les messages arrivés depuis ?depuis=<n> + l'état de l'autre personne.
+    if request.method == "OPTIONS":
+        return '', 204
+    compte, erreur = _direct_verifier(autre)
+    if erreur:
+        return erreur
+    try:
+        depuis = int(request.args.get("depuis", "0"))
+    except ValueError:
+        depuis = 0
+    moi = compte["pseudo"]
+    maintenant = _time_direct.time()
+    with direct_lock:
+        _direct_purger(maintenant)
+        salon = direct_salons.setdefault(_direct_cle(moi, autre), {"presence": {}, "messages": [], "seq": 0, "maj": maintenant})
+        salon["presence"][moi] = maintenant
+        salon["maj"] = maintenant
+        # ?depuis=n confirme que j'ai gardé tout ce qui précède : les photos reçues sont effacées.
+        if depuis <= salon["seq"]:
+            for m in salon["messages"]:
+                if m["de"] == autre and m["n"] <= depuis:
+                    m.pop("donnees", None)
+        return jsonify(_direct_etat(salon, moi, autre, depuis, maintenant))
+
+
+@app.route("/rencontre/direct/<autre>/message", methods=["POST", "OPTIONS"])
+def rencontre_direct_envoyer(autre):
+    if request.method == "OPTIONS":
+        return '', 204
+    compte, erreur = _direct_verifier(autre)
+    if erreur:
+        return erreur
+    data = request.get_json(silent=True) or {}
+    texte = (data.get("texte") or "").strip()[:DIRECT_MAX_CARACTERES]
+    if not texte:
+        return jsonify({"error": "Message vide."}), 400
+    moi = compte["pseudo"]
+    maintenant = _time_direct.time()
+    with direct_lock:
+        salon = direct_salons.setdefault(_direct_cle(moi, autre), {"presence": {}, "messages": [], "seq": 0, "maj": maintenant})
+        salon["seq"] += 1
+        message = {"n": salon["seq"], "id": secrets.token_hex(6), "de": moi, "texte": texte, "date": datetime.utcnow().isoformat()}
+        salon["messages"].append(message)
+        del salon["messages"][:-DIRECT_MAX_MESSAGES]
+        salon["presence"][moi] = maintenant
+        salon["maj"] = maintenant
+    return jsonify(message), 201
+
+
+@app.route("/rencontre/direct/<autre>/photo", methods=["POST", "OPTIONS"])
+def rencontre_direct_photo(autre):
+    # Photo gardée en mémoire seulement (rien sur disque), recompressée pour retirer les métadonnées.
+    if request.method == "OPTIONS":
+        return '', 204
+    compte, erreur = _direct_verifier(autre)
+    if erreur:
+        return erreur
+    data_url = (request.get_json(silent=True) or {}).get("photo")
+    if not isinstance(data_url, str) or "," not in data_url:
+        return jsonify({"error": "Photo invalide."}), 400
+    brut = data_url.split(",", 1)[1]
+    if len(brut) > COURRIER_PHOTO_MAX_OCTETS * 4 // 3 + 16:
+        return jsonify({"error": "Photo trop lourde."}), 400
+    try:
+        image = Image.open(io.BytesIO(_b64_courrier.b64decode(brut))).convert("RGB")
+    except Exception:
+        return jsonify({"error": "Photo illisible."}), 400
+    image.thumbnail((1600, 1600))
+    tampon = io.BytesIO()
+    image.save(tampon, format="JPEG", quality=82, optimize=True)
+    donnees = "data:image/jpeg;base64," + _b64_courrier.b64encode(tampon.getvalue()).decode("ascii")
+    moi = compte["pseudo"]
+    maintenant = _time_direct.time()
+    with direct_lock:
+        salon = direct_salons.setdefault(_direct_cle(moi, autre), {"presence": {}, "messages": [], "seq": 0, "maj": maintenant})
+        if sum(1 for m in salon["messages"] if m["de"] == moi and "donnees" in m) >= 5:
+            return jsonify({"error": "Trop de photos en attente, patiente un peu."}), 429
+        salon["seq"] += 1
+        message = {"n": salon["seq"], "id": secrets.token_hex(6), "de": moi, "texte": "", "photo": True, "date": datetime.utcnow().isoformat()}
+        salon["messages"].append(dict(message, donnees=donnees))
+        del salon["messages"][:-DIRECT_MAX_MESSAGES]
+        salon["presence"][moi] = maintenant
+        salon["maj"] = maintenant
+    return jsonify(message), 201
+
+@app.route("/rencontre/direct/<autre>/quitter", methods=["POST", "OPTIONS"])
+def rencontre_direct_quitter(autre):
+    if request.method == "OPTIONS":
+        return '', 204
+    compte = compte_authentifie()
+    if compte is None:
+        return jsonify({"error": "Non autorisé."}), 401
+    with direct_lock:
+        salon = direct_salons.get(_direct_cle(compte["pseudo"], autre))
+        if salon:
+            salon["presence"].pop(compte["pseudo"], None)
+            if not salon["presence"]:
+                del direct_salons[_direct_cle(compte["pseudo"], autre)]
+    return jsonify({"ok": True})
+
+
+@app.route("/rencontre/direct/<autre>/statut", methods=["GET", "OPTIONS"])
+def rencontre_direct_statut(autre):
+    # Sans effet de bord : l'autre personne m'attend-elle dans le salon ? (sert à animer le bouton « Direct »)
+    if request.method == "OPTIONS":
+        return '', 204
+    compte, erreur = _direct_verifier(autre)
+    if erreur:
+        return erreur
+    maintenant = _time_direct.time()
+    with direct_lock:
+        salon = direct_salons.get(_direct_cle(compte["pseudo"], autre))
+        attend = bool(salon) and (maintenant - salon["presence"].get(autre, 0)) <= DIRECT_EN_LIGNE_S
+    return jsonify({"autreEnAttente": attend})
+# <<< direct-rencontre
 
 
 @app.route("/rencontre/questions", methods=["GET", "OPTIONS"])

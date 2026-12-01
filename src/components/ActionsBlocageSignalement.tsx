@@ -13,6 +13,8 @@ interface Props {
     // Le profil bloqué devient invisible (voir /rencontre/bloquer côté
     // serveur) - l'appelant décide où naviguer une fois le blocage confirmé.
     onBloque: () => void;
+    // Pour un signalement depuis une conversation : fournit les derniers messages de la personne, joints au signalement.
+    preuves?: () => Promise<unknown[]>;
 }
 
 // Réutilise le modal générique de sélection de motif déjà utilisé pour le
@@ -20,7 +22,7 @@ interface Props {
 // dans base.css, partagés par UpdatePrompt/PopupPseudo/PersonnagePage) -
 // même mécanisme visuel, mais route et motifs propres à un profil de
 // rencontre (voir /rencontre/signaler, distinct de /reports).
-const ActionsBlocageSignalement: React.FC<Props> = ({ pseudo, variante, onBloque }) => {
+const ActionsBlocageSignalement: React.FC<Props> = ({ pseudo, variante, onBloque, preuves }) => {
     const t = useUiLang();
     const [signalementOuvert, setSignalementOuvert] = useState(false);
     const [signalementEnvoye, setSignalementEnvoye] = useState(false);
@@ -77,7 +79,7 @@ const ActionsBlocageSignalement: React.FC<Props> = ({ pseudo, variante, onBloque
         setEnvoiEnCours(true);
         setErreur(null);
         try {
-            await signalerProfilRencontre(pseudo, motifChoisi);
+            await signalerProfilRencontre(pseudo, motifChoisi, preuves ? await preuves() : undefined);
             setSignalementEnvoye(true);
         } catch (err) {
             setErreur(err instanceof Error ? err.message : 'Erreur.');
@@ -150,6 +152,9 @@ const ActionsBlocageSignalement: React.FC<Props> = ({ pseudo, variante, onBloque
                                 ) : (
                                     <>
                                         <p className="update-prompt-text">{t.signalerPersonneTitre}</p>
+                                        {preuves && (
+                                            <p className="update-prompt-text">{(t as unknown as Record<string, string | undefined>).signalerPreuves ?? 'Les derniers messages de cette personne seront joints au signalement.'}</p>
+                                        )}
                                         <div className="signaler-motifs">
                                             {MOTIFS_SIGNALEMENT_RENCONTRE.map((motif) => (
                                                 <button

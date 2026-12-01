@@ -1,0 +1,33 @@
+/* src/utils/enregistrerPhoto.ts */
+import { Capacitor } from '@capacitor/core';
+import { Media } from '@capacitor-community/media';
+
+const ALBUM = 'RealOrNot';
+
+const versDataUrl = (blob: Blob): Promise<string> =>
+    new Promise((resolve, reject) => {
+        const lecteur = new FileReader();
+        lecteur.onload = () => resolve(String(lecteur.result));
+        lecteur.onerror = () => reject(lecteur.error);
+        lecteur.readAsDataURL(blob);
+    });
+
+// Android : album « RealOrNot » de la galerie. PC / navigateur : téléchargement classique.
+export const enregistrerPhoto = async (blob: Blob, id: string): Promise<void> => {
+    const nom = `realornot-${id}`;
+    if (Capacitor.getPlatform() === 'android') {
+        const { path } = await Media.getAlbumsPath();
+        // Échoue si l'album existe déjà : sans importance.
+        await Media.createAlbum({ name: ALBUM }).catch(() => {});
+        await Media.savePhoto({ path: await versDataUrl(blob), albumIdentifier: `${path}/${ALBUM}`, fileName: nom });
+        return;
+    }
+    const url = URL.createObjectURL(blob);
+    const lien = document.createElement('a');
+    lien.href = url;
+    lien.download = `${nom}.jpg`;
+    document.body.appendChild(lien);
+    lien.click();
+    lien.remove();
+    window.setTimeout(() => URL.revokeObjectURL(url), 10000);
+};
