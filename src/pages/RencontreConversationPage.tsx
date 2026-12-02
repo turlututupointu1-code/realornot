@@ -12,6 +12,7 @@ import type { MessageRencontre } from '../utils/rencontre';
 import { envoyerMessageRencontre } from '../utils/rencontre';
 import { chargerCourrierLocal, ajouterCourrierLocal, supprimerCourrierLocal, synchroniserCourrier, envoyerPhotoCourrier, preuvesPourSignalement, notifierLecture, rafraichirAccuses, libelleEtatMail } from '../utils/courrierLocal';
 import PhotoCourrier from '../components/PhotoCourrier';
+import { useBarreCachee } from '../utils/useBarreCachee';
 
 // Conversation avec un vrai compte (voir compteurs_visites.md) - barre de
 // saisie fixe collée au clavier, avec les messages dans une boîte blanche
@@ -32,6 +33,7 @@ const RencontreConversationPage: React.FC = () => {
     const t = useUiLang();
     const assets = useThemeAssets();
     const [monPseudo] = useState(() => chargerPseudo());
+    const barreVisible = useBarreCachee();
     const [messages, setMessages] = useState<MessageRencontre[]>([]);
     const [draft, setDraft] = useState('');
     const [envoiEnCours, setEnvoiEnCours] = useState(false);
@@ -178,7 +180,8 @@ const RencontreConversationPage: React.FC = () => {
         // portent normalement (titre collé en haut, bulles sans marge).
         <div className="page-content-container personnage-page rencontre-conversation-page">
             <div className="personnage-content">
-            <div className="titre-ligne">
+            <div className={`barre-haut-collante${barreVisible ? '' : ' barre-haut-cachee'}`}>
+<div className="titre-ligne">
 <NavArrow direction="back" />
 <BanniereTitre texte={`${(t as unknown as Record<string, string | undefined>).mailDe ?? 'Mail de'} ${autrePrenom ?? ''}`} />
 </div>
@@ -197,6 +200,7 @@ const RencontreConversationPage: React.FC = () => {
                 />
 </>
             )}
+            </div>
             </div>
 
                 {/* Boîte blanche façon "page" (comme le reste de la section

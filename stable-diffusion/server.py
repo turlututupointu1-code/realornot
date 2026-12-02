@@ -2539,6 +2539,77 @@ def rencontre_direct_photo(autre):
         salon["maj"] = maintenant
     return jsonify(message), 201
 
+# --- Vidéo du Direct : le serveur ne fait que mettre en relation (en mémoire, rien sur disque) ---
+video_appels = {}
+video_lock = threading.Lock()
+
+
+def _video_courant(cle, maintenant):
+    a = video_appels.get(cle)
+    if a is None:
+        return None
+    attendus = list(a["vu"]) if a["reponse"] else [a["appelant"]]
+    if any(maintenant - a["vu"][p] > 20 for p in attendus) or (not a["reponse"] and maintenant - a["debut"] > 60):
+        del video_appels[cle]
+        return None
+    return a
+
+
+def _video_relais():
+    # Relais (coturn) facultatif : TURN_URL, TURN_USER, TURN_MDP. Avec lui, tout y passe et l'IP est cachée.
+    url = os.environ.get("TURN_URL")
+    if not url:
+        return None
+    return {"urls": url, "username": os.environ.get("TURN_USER", ""), "credential": os.environ.get("TURN_MDP", "")}
+
+
+@app.route("/rencontre/video/<autre>", methods=["GET", "POST", "OPTIONS"])
+def rencontre_video(autre):
+    if request.method == "OPTIONS":
+        return '', 204
+    compte, erreur = _direct_verifier(autre)
+    if erreur:
+        return erreur
+    moi = compte["pseudo"]
+    cle = _direct_cle(moi, autre)
+    maintenant = _time_direct.time()
+    data = (request.get_json(silent=True) or {}) if request.method == "POST" else {}
+    action = data.get("action")
+    sdp = data.get("sdp")
+    if action in ("appel", "reponse") and (not isinstance(sdp, str) or not 0 < len(sdp) <= 100000):
+        return jsonify({"error": "Appel invalide."}), 400
+    with video_lock:
+        a = _video_courant(cle, maintenant)
+        if request.method == "GET":
+            vue = None
+            if a:
+                if moi in a["vu"]:
+                    a["vu"][moi] = maintenant
+                appelant = a["appelant"] == moi
+                vue = {"id": a["id"], "moiAppelant": appelant,
+                       "offre": None if appelant else a["offre"],
+                       "reponse": a["reponse"] if appelant else None}
+            return jsonify({"appel": vue, "relais": _video_relais()})
+        if action == "appel":
+            if a and a["appelant"] != moi:
+                return jsonify({"error": "Un appel est déjà en cours."}), 409
+            a = {"id": secrets.token_hex(8), "appelant": moi, "offre": sdp, "reponse": None,
+                 "debut": maintenant, "vu": {moi: maintenant}}
+            video_appels[cle] = a
+            return jsonify({"id": a["id"]}), 201
+        if action == "reponse":
+            if not a or a["id"] != data.get("id") or a["appelant"] == moi or a["reponse"]:
+                return jsonify({"error": "Cet appel est terminé."}), 410
+            a["reponse"] = sdp
+            a["vu"][moi] = maintenant
+            return jsonify({"ok": True})
+        if action == "fin":
+            if a and a["id"] == data.get("id"):
+                del video_appels[cle]
+            return jsonify({"ok": True})
+    return jsonify({"error": "Action inconnue."}), 400
+
+
 @app.route("/rencontre/direct/<autre>/quitter", methods=["POST", "OPTIONS"])
 def rencontre_direct_quitter(autre):
     if request.method == "OPTIONS":

@@ -1,0 +1,10 @@
+/* src/styles/video-direct.css */
+/* Disposition seulement : les couleurs et cadres restent ceux des thèmes. */
+/* « contents » : la ligne de boutons et l'image se placent comme les blocs de la page Mail. */
+.video-direct { display: contents; }
+.video-direct-vues { position: relative; width: 100%; aspect-ratio: 3 / 4; max-height: 60vh; flex-shrink: 0; overflow: hidden; }
+.video-direct-autre { width: 100%; height: 100%; object-fit: cover; }
+.video-direct-moi { position: absolute; right: 3%; top: 3%; width: 28%; aspect-ratio: 3 / 4; object-fit: cover; transform: scaleX(-1); }
+.video-direct-icone { display: block; margin: 0 auto; height: 1.6em; max-width: 100%; object-fit: contain; }
+/* Pendant l'appel, la discussion écrite laisse la place à l'image. */
+.rencontre-direct-page .video-direct--actif ~ .rencontre-conversation-box { display: none; }

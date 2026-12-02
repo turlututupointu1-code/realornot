@@ -9,6 +9,8 @@ import type { EtatAutreDirect, MessageDirect } from '../utils/rencontre';
 import { lireDirect, envoyerDirect, quitterDirect, envoyerPhotoDirect } from '../utils/rencontre';
 import { reduirePhoto, sauverPhoto } from '../utils/courrierLocal';
 import PhotoCourrier from '../components/PhotoCourrier';
+import { useBarreCachee } from '../utils/useBarreCachee';
+import DirectVideo from '../components/DirectVideo';
 
 // Discussion en direct avec un vrai compte (bouton « Direct » de la conversation par mail).
 // Le serveur ne fait que faire passer les messages (salon temporaire en mémoire) : l'historique est gardé ICI, sur le téléphone.
@@ -51,6 +53,8 @@ const RencontreDirectPage: React.FC = () => {
     const assets = useThemeAssets();
     const autrePrenom = (location.state as { prenom?: string } | null)?.prenom ?? autrePseudo ?? '';
     const [monPseudo] = useState(() => chargerPseudo());
+    const barreVisible = useBarreCachee();
+    const [videoActive, setVideoActive] = useState(false);
     const [messages, setMessages] = useState<MessageDirect[]>(() =>
         autrePseudo ? chargerHistorique(chargerPseudo() ?? '', autrePseudo) : []
     );
@@ -188,14 +192,18 @@ const RencontreDirectPage: React.FC = () => {
     return (
         <div className="page-content-container personnage-page rencontre-conversation-page rencontre-direct-page">
             <div className="personnage-content">
-                <div className="titre-ligne">
+                <div className={`barre-haut-collante${barreVisible ? '' : ' barre-haut-cachee'}`}>
+<div className="titre-ligne">
 <NavArrow direction="back" />
 <BanniereTitre texte={`${tx.directTitre ?? 'Direct'} · ${autrePrenom}`} />
 </div>
 
-                {bandeau && <p className="rencontre-direct-bandeau">{bandeau}</p>}
+                {autrePseudo && <DirectVideo key={autrePseudo} pseudo={autrePseudo} prenom={autrePrenom} onActif={setVideoActive} />}
 
-                <div className="create-box rencontre-conversation-box">
+                {bandeau && <p className="rencontre-direct-bandeau">{bandeau}</p>}
+            </div>
+
+                <div className={`create-box rencontre-conversation-box${videoActive ? ' rencontre-conversation-box--cachee' : ''}`}>
                     <div className="personnage-chat">
                         {messages.map((message) => (
                             <div

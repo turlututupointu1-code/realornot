@@ -1,7 +1,8 @@
 /* src/components/BoutonDirect.tsx */
 import React, { useEffect, useState } from 'react';
 import * as RouterDom from 'react-router-dom';
-import { useUiLang } from '../communs';
+import { useUiLang, useThemeAssets } from '../communs';
+import '../styles/video-direct.css';
 import { statutDirect } from '../utils/rencontre';
 
 interface Props {
@@ -19,6 +20,8 @@ const BoutonDirect: React.FC<Props> = ({ pseudo, prenom }) => {
     const tx = t as unknown as Record<string, string | undefined>;
     const navigate = RouterDom.useNavigate();
     const [attente, setAttente] = useState(false);
+    const images = useThemeAssets() as unknown as Record<string, string | undefined>;
+    const libelle = tx.directBtn ?? 'Direct';
 
     useEffect(() => {
         let annule = false;
@@ -42,10 +45,12 @@ const BoutonDirect: React.FC<Props> = ({ pseudo, prenom }) => {
     return (
         <button
             type="button"
+            title={libelle}
+            aria-label={libelle}
             className={`rencontre-action-bouton-compact rencontre-direct-btn${attente ? ' rencontre-direct-btn--attente' : ''}`}
             onClick={() => navigate(`/mode-reel/direct/${pseudo}`, { state: { prenom } })}
         >
-            {tx.directBtn ?? 'Direct'}
+            {images.decrocher ? <img className="video-direct-icone" src={images.decrocher} alt="" /> : libelle}
         </button>
     );
 };

@@ -60,6 +60,16 @@ export interface ThemeAssets {
     mailRecu: string;
     mailLu: string;
     mailEnvoi: string;
+    camera: string;
+    decrocher: string;
+    accepter: string;
+    refuser: string;
+    raccrocher: string;
+    micro: string;
+    microCoupe: string;
+    hautParleur: string;
+    hautParleurCoupe: string;
+    main: string;
 }
 
 function buildAssets(theme: ThemeName): ThemeAssets {
@@ -97,6 +107,16 @@ function buildAssets(theme: ThemeName): ThemeAssets {
         mailRecu: img(theme, 'recu'),
         mailLu: img(theme, 'lu'),
         mailEnvoi: img(theme, 'envoi'),
+        camera: img(theme, 'camera'),
+        decrocher: img(theme, 'decrocher'),
+        accepter: img(theme, 'accepter'),
+        refuser: img(theme, 'refuser'),
+        raccrocher: img(theme, 'raccrocher'),
+        micro: img(theme, 'micro'),
+        microCoupe: img(theme, 'micro-coupe'),
+        hautParleur: img(theme, 'haut-parleur'),
+        hautParleurCoupe: img(theme, 'haut-parleur-coupe'),
+        main: img(theme, 'main'),
     };
 }
 

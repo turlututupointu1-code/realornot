@@ -261,6 +261,16 @@ export interface Translations {
     // Blocage et signalement d'un profil (voir spec_bloquer_signaler.md).
     bloquerBtn?: string;
     signalerBtn?: string;
+    // Boutons de la vidéo / du Direct (aussi infobulles au passage de la souris).
+    directBtn?: string;
+    videoBtn?: string;
+    videoAccepter?: string;
+    videoRefuser?: string;
+    videoMicroBtn?: string;
+    videoMicroCoupeBtn?: string;
+    videoRaccrocher?: string;
+    videoHautParleurBtn?: string;
+    videoHautParleurCoupeBtn?: string;
     confirmerBlocage?: string;
     blocageConfirme?: string;
     envoyerSignalement?: string;
@@ -589,6 +599,114 @@ const textes: Textes = {
         ja: '通報',
         ko: '신고',
         ar: 'إبلاغ',
+    },
+    directBtn: {
+        fr: 'Direct',
+        en: 'Live',
+        es: 'Directo',
+        de: 'Live',
+        it: 'Diretta',
+        pt: 'Direto',
+        zh: '实时',
+        ja: 'ライブ',
+        ko: '실시간',
+        ar: 'مباشر',
+    },
+    videoBtn: {
+        fr: 'Vidéo',
+        en: 'Video',
+        es: 'Vídeo',
+        de: 'Video',
+        it: 'Video',
+        pt: 'Vídeo',
+        zh: '视频',
+        ja: 'ビデオ',
+        ko: '영상',
+        ar: 'فيديو',
+    },
+    videoAccepter: {
+        fr: 'Accepter',
+        en: 'Accept',
+        es: 'Aceptar',
+        de: 'Annehmen',
+        it: 'Accetta',
+        pt: 'Aceitar',
+        zh: '接受',
+        ja: '承諾',
+        ko: '수락',
+        ar: 'قبول',
+    },
+    videoRefuser: {
+        fr: 'Refuser',
+        en: 'Decline',
+        es: 'Rechazar',
+        de: 'Ablehnen',
+        it: 'Rifiuta',
+        pt: 'Recusar',
+        zh: '拒绝',
+        ja: '拒否',
+        ko: '거절',
+        ar: 'رفض',
+    },
+    videoMicroBtn: {
+        fr: 'Micro',
+        en: 'Mic',
+        es: 'Micrófono',
+        de: 'Mikro',
+        it: 'Microfono',
+        pt: 'Microfone',
+        zh: '麦克风',
+        ja: 'マイク',
+        ko: '마이크',
+        ar: 'ميكروفون',
+    },
+    videoMicroCoupeBtn: {
+        fr: 'Micro coupé',
+        en: 'Mic off',
+        es: 'Micrófono apagado',
+        de: 'Mikro aus',
+        it: 'Microfono spento',
+        pt: 'Microfone desligado',
+        zh: '麦克风已关闭',
+        ja: 'マイクオフ',
+        ko: '마이크 꺼짐',
+        ar: 'الميكروفون مغلق',
+    },
+    videoRaccrocher: {
+        fr: 'Raccrocher',
+        en: 'Hang up',
+        es: 'Colgar',
+        de: 'Auflegen',
+        it: 'Riaggancia',
+        pt: 'Desligar',
+        zh: '挂断',
+        ja: '切る',
+        ko: '끊기',
+        ar: 'إنهاء المكالمة',
+    },
+    videoHautParleurBtn: {
+        fr: 'Haut-parleur',
+        en: 'Speaker',
+        es: 'Altavoz',
+        de: 'Lautsprecher',
+        it: 'Altoparlante',
+        pt: 'Alto-falante',
+        zh: '扬声器',
+        ja: 'スピーカー',
+        ko: '스피커',
+        ar: 'مكبر الصوت',
+    },
+    videoHautParleurCoupeBtn: {
+        fr: 'Haut-parleur coupé',
+        en: 'Speaker off',
+        es: 'Altavoz apagado',
+        de: 'Lautsprecher aus',
+        it: 'Altoparlante spento',
+        pt: 'Alto-falante desligado',
+        zh: '扬声器已关闭',
+        ja: 'スピーカーオフ',
+        ko: '스피커 꺼짐',
+        ar: 'مكبر الصوت مغلق',
     },
     confirmerBlocage: {
         fr: 'Bloquer cette personne ? Vous ne pourrez plus voir son profil ni lui écrire, et elle ne pourra plus voir le vôtre.',

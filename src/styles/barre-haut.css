@@ -1,0 +1,12 @@
+/* src/styles/barre-haut.css */
+/* Barre du haut (titre + boutons) qui se cache au défilement : mêmes valeurs que .titre-ligne-collante. */
+.barre-haut-collante {
+    position: sticky;
+    top: calc(var(--safe-top, 0px) + 5px);
+    z-index: 20;
+    transition: transform 0.25s ease;
+}
+.barre-haut-cachee {
+    transform: translateY(calc(-100% - var(--safe-top, 0px) - 40px));
+    pointer-events: none;
+}
