@@ -109,7 +109,7 @@ function buildAssets(theme: ThemeName): ThemeAssets {
         mailEnvoi: img(theme, 'envoi'),
         camera: img(theme, 'camera'),
         decrocher: img(theme, 'decrocher'),
-        accepter: img(theme, 'accepter'),
+        accepter: img(theme, 'valider'),
         refuser: img(theme, 'refuser'),
         raccrocher: img(theme, 'raccrocher'),
         micro: img(theme, 'micro'),

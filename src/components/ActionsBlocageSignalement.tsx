@@ -1,6 +1,7 @@
 /* src/components/ActionsBlocageSignalement.tsx */
 import React, { useState } from 'react';
-import { useUiLang, PageDuBas } from '../communs';
+import { useUiLang, useThemeAssets, PageDuBas } from '../communs';
+import '../styles/video-direct.css';
 import { bloquerProfilRencontre, signalerProfilRencontre, MOTIFS_SIGNALEMENT_RENCONTRE } from '../utils/rencontre';
 
 interface Props {
@@ -24,6 +25,9 @@ interface Props {
 // rencontre (voir /rencontre/signaler, distinct de /reports).
 const ActionsBlocageSignalement: React.FC<Props> = ({ pseudo, variante, onBloque, preuves }) => {
     const t = useUiLang();
+    const images = useThemeAssets() as unknown as Record<string, string | undefined>;
+    const iconeBloquer = variante === 'compact' ? images.main : undefined;
+    const iconeSignaler = variante === 'compact' ? images.drapeau : undefined;
     const [signalementOuvert, setSignalementOuvert] = useState(false);
     const [signalementEnvoye, setSignalementEnvoye] = useState(false);
     const [motifChoisi, setMotifChoisi] = useState<string | null>(null);
@@ -100,11 +104,23 @@ const ActionsBlocageSignalement: React.FC<Props> = ({ pseudo, variante, onBloque
     return (
         <>
             <div className={variante === 'grand' ? 'rencontre-actions-blocage' : 'rencontre-header-actions'}>
-                <button type="button" className={classeBouton} onClick={handleBloquer}>
-                    {t.bloquerBtn ?? 'Bloquer'}
+                <button
+                    type="button"
+                    className={`${classeBouton}${iconeBloquer ? ' bouton-icone' : ''}`}
+                    onClick={handleBloquer}
+                    title={t.bloquerBtn ?? 'Bloquer'}
+                    aria-label={t.bloquerBtn ?? 'Bloquer'}
+                >
+                    {iconeBloquer ? <img className="video-direct-icone" src={iconeBloquer} alt="" /> : (t.bloquerBtn ?? 'Bloquer')}
                 </button>
-                <button type="button" className={classeBouton} onClick={() => setSignalementOuvert(true)}>
-                    {t.signalerBtn ?? 'Signaler'}
+                <button
+                    type="button"
+                    className={`${classeBouton}${iconeSignaler ? ' bouton-icone' : ''}`}
+                    onClick={() => setSignalementOuvert(true)}
+                    title={t.signalerBtn ?? 'Signaler'}
+                    aria-label={t.signalerBtn ?? 'Signaler'}
+                >
+                    {iconeSignaler ? <img className="video-direct-icone" src={iconeSignaler} alt="" /> : (t.signalerBtn ?? 'Signaler')}
                 </button>
             </div>
 
