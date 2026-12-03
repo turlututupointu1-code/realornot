@@ -1,0 +1,6 @@
+/* src/styles/pensees.css */
+/* Pensées un peu estompées ; bouton () placé à gauche du bouton ** */
+.personnage-texte-pensee { opacity: 0.7; }
+body .personnage-chat-input-wrapper .personnage-chat-insert-asterisques.personnage-chat-insert-pensee {
+    right: 52px !important;
+}

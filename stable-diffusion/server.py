@@ -3513,6 +3513,7 @@ def traduire_reference_par_paragraphes(texte, code_langue):
 
 
 def regenerer_traductions_reference_si_besoin():
+    return  # traduction-reference-coupee : plus de traduction automatique (retirer la ligne pour la remettre)
     for sujet in REFERENCE_SUJETS_TOUS:
         chemin_fr = chemin_reference(sujet, "fr")
         if not os.path.exists(chemin_fr):

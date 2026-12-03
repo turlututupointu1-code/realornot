@@ -573,6 +573,34 @@ const PersonnagePage: React.FC = () => {
 
 
 
+    // Rembobiner efface des messages : on demande d'abord confirmation.
+    const [rembobinageId, setRembobinageId] = useState<number | null>(null);
+    const [rembobinageSortie, setRembobinageSortie] = useState(false);
+    const textesRembobinage: Record<string, [string, string, string]> = {
+        fr: ['Rembobiner la conversation ?', 'Oui', 'Non'],
+        en: ['Rewind the conversation?', 'Yes', 'No'],
+        de: ['Gespräch zurückspulen?', 'Ja', 'Nein'],
+        es: ['¿Rebobinar la conversación?', 'Sí', 'No'],
+        it: ['Riavvolgere la conversazione?', 'Sì', 'No'],
+        pt: ['Rebobinar a conversa?', 'Sim', 'Não'],
+        nl: ['Gesprek terugspoelen?', 'Ja', 'Nee'],
+    };
+    const [questionRembobinage, texteOui, texteNon] = textesRembobinage[String(lang).slice(0, 2)] ?? textesRembobinage.en;
+    const demanderRembobinage = (messageId: number) => {
+        chatInputRef.current?.blur(); // ferme le clavier
+        setRembobinageId(messageId);
+    };
+    // La fenêtre redescend (0,3 s) avant d'être retirée.
+    const repondreRembobinage = (oui: boolean) => {
+        if (rembobinageSortie) return;
+        setRembobinageSortie(true);
+        window.setTimeout(() => {
+            setRembobinageId(null);
+            setRembobinageSortie(false);
+        }, 300);
+        if (oui && rembobinageId !== null) handleRembobiner(rembobinageId);
+    };
+
     const handleCancelEdit = () => {
         setEditingId(null);
         setEditDraft('');
@@ -793,7 +821,7 @@ const PersonnagePage: React.FC = () => {
                                                 {message.sender === 'character' && message.id !== 0 && (                                                    <button
                                                     type="button"
                                                     className="personnage-bubble-action-btn"
-                                                    onClick={() => (message.id === messages.length - 1 ? handleRegenerate(message.id) : handleRembobiner(message.id))}
+                                                    onClick={() => (message.id === messages.length - 1 ? handleRegenerate(message.id) : demanderRembobinage(message.id))}
                                                     disabled={regeneratingId !== null || isWaitingReply || (message.id === 0 && message.id !== messages.length - 1)}
                                                     aria-label={t.regenerer}
                                                     >
@@ -805,7 +833,7 @@ const PersonnagePage: React.FC = () => {
                                                     <button
                                                         type="button"
                                                         className="personnage-bubble-action-btn"
-                                                        onClick={() => handleRembobiner(message.id)}
+                                                        onClick={() => demanderRembobinage(message.id)}
                                                         disabled={regeneratingId !== null || isWaitingReply}
                                                         aria-label={t.rembobinerMessage}
                                                     >
@@ -916,6 +944,22 @@ const PersonnagePage: React.FC = () => {
                     <img src={assets.fleche} alt="" />
                 </button>
             </div>
+
+            {rembobinageId !== null && (
+                <div className={`signaler-page${rembobinageSortie ? ' signaler-feuille-sortie' : ''}`}>
+                    <div className="signaler-page-box">
+                        <p className="signaler-page-texte">{questionRembobinage}</p>
+                        <div className="signaler-page-actions">
+                            <button type="button" className="signaler-page-btn" onClick={() => repondreRembobinage(false)}>
+                                {texteNon}
+                            </button>
+                            <button type="button" className="signaler-page-btn signaler-page-btn-continuer" onClick={() => repondreRembobinage(true)}>
+                                {texteOui}
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            )}
 
             {signalementOuvert && (
                 <div className={`signaler-page${signalementSortie ? ' signaler-feuille-sortie' : ''}`}>

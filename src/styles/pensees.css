@@ -1,6 +1,29 @@
 /* src/styles/pensees.css */
-/* Pensées un peu estompées ; bouton () placé à gauche du bouton ** */
+/* boutons-empiles : () en haut, ** en bas, dans une même colonne à droite */
 .personnage-texte-pensee { opacity: 0.7; }
+
+body .personnage-chat-input-wrapper .personnage-chat-input-textarea {
+    padding-right: 52px !important;
+    min-height: 68px !important;
+}
+body .personnage-chat-input-wrapper .personnage-chat-insert-asterisques {
+    position: absolute !important;
+    right: 6px !important;
+    top: auto !important;
+    bottom: 3px !important;
+    width: 40px !important;
+    min-width: 0 !important;
+    height: calc(50% - 5px) !important;
+    min-height: 0 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    line-height: 1 !important;
+    transform: none !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+}
 body .personnage-chat-input-wrapper .personnage-chat-insert-asterisques.personnage-chat-insert-pensee {
-    right: 52px !important;
+    top: 3px !important;
+    bottom: auto !important;
 }

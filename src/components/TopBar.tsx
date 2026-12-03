@@ -435,7 +435,8 @@ const TopBar: React.FC<TopBarProps> = ({ searchTerm, onSearchChange, sansRecherc
                         className="burger-item"
                         onClick={() => { navigate(estModeReel ? '/mode-ia' : '/mode-reel'); closeAll(); }}
                         >
-                        {estModeReel ? 'Passer au mode intelligence artificiel' : 'Passer en mode réel'}                        </div>
+                        {estModeReel ? t.passerModeIA : t.passerModeReel}
+                        </div>
 
                         {!estModeReel && (
                             <>
