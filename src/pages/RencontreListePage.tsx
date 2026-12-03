@@ -1,4 +1,5 @@
 /* src/pages/RencontreListePage.tsx */
+import IconeTitre from '../components/IconeTitre';
 import React, { useEffect, useState } from 'react';
 import * as RouterDom from 'react-router-dom';
 import { useUiLang, BanniereTitre } from '../communs';
@@ -80,7 +81,7 @@ const RencontreListePage: React.FC = () => {
         <div className="page-content-container create-page moi-page rencontre-liste-page">
             <div className="titre-ligne">
                 <NavArrow direction="back" onClick={() => navigate('/mode-reel')} />
-                <BanniereTitre texte={titre} />
+                <BanniereTitre texte={titre}><IconeTitre image="compatibilite" /></BanniereTitre>
             </div>
 
             {!chargement && profilsAffiches.length === 0 && (

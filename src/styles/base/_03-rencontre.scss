@@ -1,10 +1,6 @@
 // src/styles/base/_03-rencontre.scss
 // Côté « Personne réelle » : photos, questionnaire, catégories.
 
-// Sous-pages "Personne réelle" sans bouton burger : pas besoin de réserver sa place en haut.
-.rencontre-souspage {
-    padding-top: calc(12px + var(--safe-top)) !important;
-}
 .rencontre-bio-box {
     margin-top: 20px;
     border-width: 5px;

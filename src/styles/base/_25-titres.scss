@@ -242,3 +242,20 @@ body .search-bar-wrapper .search-bar.search-bar {
 }
 body .search-bar-wrapper .search-bar.search-bar::placeholder { font-size: inherit; }
 /* <<< recherche */
+
+/* >>> hauteur-titres */
+// « Profil de rencontre » : même hauteur que les autres titres (40px de marge de page + --titre-haut).
+body .top-bar-box:has(.create-banner-title) {
+    top: calc(var(--safe-top, 0px) + 40px + var(--titre-haut, -30px)) !important;
+    padding-top: 0 !important;
+    border-top-width: 0 !important;
+}
+body .top-bar-box:has(.create-banner-title) .search-bar-wrapper {
+    align-self: flex-start !important;
+    margin-top: 0 !important;
+    padding-top: 0 !important;
+}
+@media (min-width: 700px) {
+    body .top-bar-box:has(.create-banner-title) { margin-top: calc(var(--safe-top, 0px) + 40px + var(--titre-haut, -30px)) !important; }
+}
+/* <<< hauteur-titres */

@@ -1,4 +1,5 @@
 /* src/pages/RencontreDirectPage.tsx */
+import IconeTitre from '../components/IconeTitre';
 import React, { useEffect, useRef, useState } from 'react';
 import * as RouterDom from 'react-router-dom';
 import FormeBulle from '../components/FormeBulle';
@@ -195,7 +196,7 @@ const RencontreDirectPage: React.FC = () => {
                 <div className={`barre-haut-collante${barreVisible ? '' : ' barre-haut-cachee'}`}>
 <div className="titre-ligne">
 <NavArrow direction="back" />
-<BanniereTitre texte={`${tx.directTitre ?? 'Direct'} · ${autrePrenom}`} />
+<BanniereTitre texte={`${tx.directTitre ?? 'Direct'} · ${autrePrenom}`}><IconeTitre pseudo={autrePseudo} /></BanniereTitre>
 </div>
 
                 {autrePseudo && <DirectVideo key={autrePseudo} pseudo={autrePseudo} prenom={autrePrenom} onActif={setVideoActive} />}

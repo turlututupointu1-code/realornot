@@ -357,3 +357,24 @@ $dossier: 'vert-encapsule';
 .theme-vert-encapsule .search-bar-wrapper .search-bar.search-bar,
 .theme-vert-encapsule .search-bar-wrapper .search-bar.search-bar::placeholder { color: #f9f06b; }
 /* <<< couleur-recherche */
+
+/* >>> bouton-prendre-photo */
+.app-root-container button.rencontre-prendre-photo-btn {
+    background-color: var(--box-bg) !important;
+    background-image: none !important;
+    border: 3px solid var(--box-border) !important;
+    border-radius: 14px;
+    color: var(--box-text) !important;
+    text-shadow: none;
+    font-weight: 700;
+}
+/* <<< bouton-prendre-photo */
+
+/* >>> halo-fleches */
+// Couleur du halo : --halo-fleche
+.theme-vert-encapsule .nav-arrow-btn img,
+.theme-vert-encapsule img.fleche-icone {
+    --halo-fleche: #f9f06b;
+    filter: drop-shadow(0 0 3px var(--halo-fleche)) drop-shadow(0 0 7px var(--halo-fleche)) !important;
+}
+/* <<< halo-fleches */

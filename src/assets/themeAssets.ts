@@ -106,7 +106,7 @@ function buildAssets(theme: ThemeName): ThemeAssets {
         fondecran: img(theme, 'fondecran'),
         mailRecu: img(theme, 'recu'),
         mailLu: img(theme, 'lu'),
-        mailEnvoi: img(theme, 'envoi'),
+        mailEnvoi: img(theme, 'envoyer'),
         camera: img(theme, 'camera'),
         decrocher: img(theme, 'decrocher'),
         accepter: img(theme, 'valider'),

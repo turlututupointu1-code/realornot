@@ -274,7 +274,7 @@ const DirectVideo: React.FC<{ pseudo: string; prenom: string; onActif?: (actif: 
     };
 
     const bouton = (cle: string, texte: string, action: () => void) => (
-        <button type="button" className={`rencontre-action-bouton-compact${images[cle] ? ' bouton-icone' : ''}`} onClick={action} title={texte} aria-label={texte}>
+        <button type="button" className={`rencontre-action-bouton-compact${images[cle] ? ' bouton-image' : ''}`} onClick={action} title={texte} aria-label={texte}>
             {contenuBouton(cle, texte)}
         </button>
     );

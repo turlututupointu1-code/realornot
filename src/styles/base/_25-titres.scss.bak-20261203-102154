@@ -1,0 +1,251 @@
+// src/styles/base/_25-titres.scss
+// TOUS les titres de pages au même endroit (flèche + titre.webp). Importé en dernier dans base.scss.
+// Ajouter une page : une ligne dans $pages-titre. Réglages par thème : voir les variables --titre-* et --creer-*
+// (liste dans _08-entete-fixe.scss et ci-dessous).
+
+@use 'sass:list';
+
+$pages-titre: (
+  '.create-photo-page',
+  '.telecharger-photo-page',
+  '.details-personnage-page',
+  '.generer-photo-page',
+  '.generer-resultat-page',
+  '.rencontre-souspage',
+  '.rencontre-liste-page',
+  '.generer-style-page',
+  '.profil-conversation-page'
+);
+
+@function pages-titre($suffixe) {
+  $liste: ();
+  @each $p in $pages-titre {
+    $liste: list.append($liste, #{$p} #{$suffixe}, comma);
+  }
+  @return $liste;
+}
+
+// Page « Créer la photo du personnage » : titre long -> deux lignes, un peu plus petit, avec de la place pour l'icône à gauche.
+// Réglages par thème (facultatifs) :
+//   --creer-titre-echelle    : taille du titre par rapport à --titre-taille (défaut 0.85)
+//   --creer-titre-pad-gauche : marge à gauche (défaut 8% = symétrique, texte centré sur la barre)
+//   --creer-titre-pad-droite : marge à droite (défaut 8%)
+//   --creer-titre-interligne : espace entre les deux lignes (défaut 1.05, plus petit = plus serré)
+//   --creer-icone-dx / -dy   : décalage de l'icône dans le cercle du titre, en % de l'icône (positif = droite / bas)
+#{pages-titre('.titre-ligne .create-banner-text')},
+.top-bar-box .create-banner-text {
+
+    white-space: normal;
+    font-size: calc(var(--titre-taille, 20px) * var(--creer-titre-echelle, 0.85));
+    line-height: var(--creer-titre-interligne, 1.05);
+    box-sizing: border-box;
+    transform: translate(var(--creer-titre-dx, 0px), var(--banner-title-dy, 0px)); // ignore --banner-title-dx (réglé pour les autres pages) ; --creer-titre-dx = petit décalage propre à cette page
+    padding: 0 var(--creer-titre-pad-droite, 8%) 0 var(--creer-titre-pad-gauche, 8%);
+}
+
+#{pages-titre('.titre-ligne .create-banner-icon')} {
+
+    translate: var(--creer-icone-dx, 0%) var(--creer-icone-dy, 0%);
+}
+
+// Page « Créer la photo » : icône du titre agrandie (--creer-icone-echelle, 1.5 = +50 %), même centre qu'avant.
+// Réglable par thème (facultatif) : --creer-icone-echelle
+#{pages-titre('.titre-ligne .create-banner-icon')} {
+
+    transform: translate(calc(-50% + var(--icon-profil-dx) + 8%), calc(-50% + var(--icon-profil-dy) + 15%)) scale(var(--creer-icone-echelle, 1.5));
+}
+
+// Police, graisse, espacement et ombre du titre : pages ET barre du haut (Profil de rencontre).
+.top-bar-box .create-banner-text,
+.titre-ligne .create-banner-text {
+
+    font-family: var(--titre-police, inherit);
+    font-weight: var(--titre-graisse, 700);
+    font-size: var(--titre-taille, 20px);
+    letter-spacing: var(--titre-espace, 1px);
+    text-shadow: var(--titre-ombre, 0 2px 3px rgba(0, 0, 0, 0.6));
+}
+
+// --- cadrage (venait de _09-camera-recadrage.scss)
+// Page « Ajustez le cadrage » : même titre et même icône que « Choisir votre photo » (mêmes variables --creer-* par thème).
+.crop-overlay .create-banner-title .create-banner-text {
+    left: 0;
+    right: 0;
+    white-space: normal;
+    font-size: calc(var(--titre-taille, 20px) * var(--creer-titre-echelle, 0.85));
+    line-height: var(--creer-titre-interligne, 1.05);
+    box-sizing: border-box;
+    transform: translate(var(--creer-titre-dx, 0px), var(--banner-title-dy, 0px)); // ignore --banner-title-dx
+    padding: 0 var(--creer-titre-pad-droite, 8%) 0 var(--creer-titre-pad-gauche, 8%);
+    font-family: var(--titre-police, inherit);
+    font-weight: var(--titre-graisse, 700);
+    letter-spacing: var(--titre-espace, 1px);
+    text-shadow: var(--titre-ombre, 0 2px 3px rgba(0, 0, 0, 0.6));
+}
+.crop-overlay .create-banner-title .create-banner-icon {
+    translate: var(--creer-icone-dx, 0%) var(--creer-icone-dy, 0%);
+    transform: translate(calc(-50% + var(--icon-profil-dx) + 8%), calc(-50% + var(--icon-profil-dy) + 15%)) scale(var(--creer-icone-echelle, 1.5));
+}
+
+// --- ligne de titre de base + discussion avec l'IA (venait de _08-entete-fixe.scss)
+// Ligne « flèche retour + barre titre » (toutes les pages sauf la discussion avec l'IA) : même largeur que les boutons (85 %), flèche centrée sur la hauteur de la barre. Réglages par thème (facultatifs) :
+//   --titre-ecart    : espace entre la flèche et la barre (défaut 8px)
+//   --titre-haut     : décalage vertical de la ligne, négatif = vers le haut (défaut -30px)
+//   --titre-taille   : taille du texte du titre (défaut 20px)
+//   --titre-espace   : espacement entre les lettres (défaut 1px)
+//   --titre-police   : police du titre (défaut : celle de l'appli). Mettre la police du thème PUIS un repli : les alphabets absents de la police (arabe, chinois…) utilisent le repli.
+//   --titre-graisse  : graisse du titre (défaut 700)
+//   --titre-ombre    : ombre(s) du titre, valable pour tous les alphabets (défaut : ombre douce)
+.titre-ligne {
+    display: flex;
+    align-items: center;
+    gap: var(--titre-ecart, 8px);
+    width: 85%;
+    margin: var(--titre-haut, -30px) auto 0;
+}
+.titre-ligne .nav-arrow-btn {
+    position: static;
+    flex-shrink: 0;
+}
+.titre-ligne .create-banner-title {
+    flex: 1;
+    min-width: 0;
+}
+// Discussion avec l'IA : le drapeau « Signaler » est à droite dans la barre (symétrique de l'avatar à gauche)
+// et « Personnage non réel » est sous le nom. Réglages par thème, facultatifs :
+//   --sous-titre-haut  : position verticale du sous-titre dans la barre (défaut 66%)
+//   --sous-titre-taille: taille du sous-titre (défaut 11px)
+.titre-ligne .signaler-btn {
+    position: absolute;
+    left: 89.7%;
+    top: 42.2%;
+    transform: translate(-50%, -50%);
+    z-index: 2;
+}
+.personnage-sous-titre {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: var(--sous-titre-haut, 66%);
+    text-align: center;
+    font-size: var(--sous-titre-taille, 11px);
+    font-weight: 600;
+    line-height: 1;
+    pointer-events: none;
+    color: var(--titre-couleur, inherit);
+    text-shadow: var(--titre-ombre, 0 1px 2px rgba(0, 0, 0, 0.6));
+}
+// Discussion : la barre reste collée en haut de l'écran, se cache quand on descend et revient dès qu'on remonte un peu.
+.titre-ligne-collante {
+    position: sticky;
+    top: calc(var(--safe-top, 0px) + 5px);
+    z-index: 20;
+    transition: transform 0.25s ease;
+}
+.titre-ligne-cachee {
+    transform: translateY(calc(-100% - var(--safe-top, 0px) - 40px));
+    pointer-events: none;
+}
+
+/* >>> icone-titre */
+// Icône de TOUTES les barres de titre : une seule règle, en pourcentage (réglée par thème avec avatar-icone-titre.sh).
+// Remplace les anciens empilements (position de base, +8%/+15%, translate, scale x1.5, cadrage, Vos créations).
+//   --icone-titre-x / -y   : centre de l'icône, en % de la largeur / hauteur de la barre
+//   --icone-titre-taille   : largeur de l'icône, en % de la largeur de la barre
+//   --icone-titre-dx / -dy : décalage fin, en % de la taille de l'icône
+body .create-banner-title .create-banner-icon.create-banner-icon {
+    position: absolute;
+    left: var(--icone-titre-x, 10.3%);
+    top: var(--icone-titre-y, 42.2%);
+    width: var(--icone-titre-taille, 9%);
+    height: auto;
+    translate: none;
+    scale: none;
+    transform: translate(calc(-50% + var(--icone-titre-dx, 0%)), calc(-50% + var(--icone-titre-dy, 0%)));
+}
+/* <<< icone-titre */
+
+/* >>> texte-btn */
+// Texte des boutons-images : zone de texte et taille proportionnelles au bouton (1cqw = 1 % de la largeur du bouton).
+//   --texte-btn-x / -y : centre du texte, en % du bouton ; --texte-btn-largeur : largeur de la zone ; --texte-btn-taille : taille du texte (cqw)
+body .create-btn-image { container-type: inline-size; }
+body .create-btn-image .create-btn-caption.create-btn-caption {
+    left: var(--texte-btn-x, 55.75%);
+    top: var(--texte-btn-y, 41%);
+    right: auto;
+    bottom: auto;
+    width: var(--texte-btn-largeur, 74.5%);
+    height: auto;
+    transform: translate(-50%, -50%);
+}
+body .create-btn-image .create-btn-title.create-btn-title {
+    font-size: var(--texte-btn-taille, 4cqw);
+}
+/* <<< texte-btn */
+
+/* >>> texte-titre */
+// Texte de TOUS les titres (barres de page et barre du haut) : zone et taille proportionnelles à la barre (1cqw = 1 % de sa largeur).
+//   --texte-titre-x / -y : centre du texte, en % de la barre ; --texte-titre-largeur : largeur de la zone ; --texte-titre-taille : taille (cqw)
+body .create-banner-title { container-type: inline-size; width: 100%; }
+body .create-banner-title .create-banner-text.create-banner-text {
+    left: var(--texte-titre-x, 50%);
+    top: var(--texte-titre-y, 50%);
+    right: auto;
+    bottom: auto;
+    width: var(--texte-titre-largeur, 80%);
+    height: auto;
+    padding: 0;
+    box-sizing: border-box;
+    white-space: normal;
+    transform: translate(-50%, -50%);
+    font-size: var(--texte-titre-taille, 6cqw);
+}
+/* <<< texte-titre */
+
+/* >>> icone-btn */
+// Icône à gauche des boutons-images : une seule règle, en pourcentage (réglée par thème avec mise-en-page.sh).
+//   --icone-btn-x / -y : centre, en % de la largeur / hauteur du bouton ; --icone-btn-taille : largeur en % du bouton ; -dx / -dy : décalage fin en % de l'icône
+body .create-btn-image .create-banner-icon.create-banner-icon {
+    position: absolute;
+    left: var(--icone-btn-x, 10.3%);
+    top: var(--icone-btn-y, 42.2%);
+    width: var(--icone-btn-taille, 7.5%);
+    height: auto;
+    translate: none;
+    scale: none;
+    transform: translate(calc(-50% + var(--icone-btn-dx, var(--btn-icone-dx, 0%))), calc(-50% + var(--icone-btn-dy, var(--btn-icone-dy, 0%))));
+}
+/* <<< icone-btn */
+
+/* >>> fleche-titre */
+// Flèche retour de la ligne de titre : taille en % de la largeur de la ligne (1cqw = 1 %), décalage fin en % de sa taille.
+//   --fleche-titre-taille / -dx / -dy (réglés par thème avec mise-en-page.sh)
+body .titre-ligne { container-type: inline-size; }
+body .titre-ligne .nav-arrow-btn img.fleche-icone.fleche-icone {
+    width: var(--fleche-titre-taille, 8.6cqw);
+    height: auto;
+    transform: translate(var(--fleche-titre-dx, 0%), var(--fleche-titre-dy, 0%)) scaleX(-1);
+}
+body .titre-ligne .nav-arrow-btn.nav-arrow-continue img.fleche-icone.fleche-icone { transform: translate(var(--fleche-titre-dx, 0%), var(--fleche-titre-dy, 0%)); }
+/* <<< fleche-titre */
+
+/* >>> recherche */
+// Texte de la barre de recherche (mot « Recherche » et texte tapé), proportionnel à la barre (réglé par thème avec mise-en-page.sh).
+//   --recherche-x : début du texte, en % de la largeur ; --recherche-largeur : largeur de la zone où l'on peut écrire (% de la barre) ; --recherche-monte : monte le texte (cqw, 1 = 1 % de la largeur) ; --recherche-taille : taille (cqw)
+body .search-bar-wrapper { container-type: inline-size; }
+body .search-bar-wrapper .search-bar.search-bar {
+    padding-left: var(--recherche-x, 15%);
+    padding-right: max(0%, calc(100% - var(--recherche-x, 15%) - var(--recherche-largeur, 100%)));
+    padding-top: 0;
+    padding-bottom: var(--recherche-monte, 5cqw);
+    font-size: var(--recherche-taille, 4.8cqw);
+}
+body .search-bar-wrapper .search-bar.search-bar::placeholder { font-size: inherit; }
+/* <<< recherche */
+
+/* >>> hauteur-titres */
+// « Profil de rencontre » (titre dans la barre du haut) : un peu plus bas.
+@media (max-width: 699px) {
+    body .top-bar-box:has(.create-banner-title) { top: calc(var(--safe-top, 0px) + 2px) !important; }
+}
+/* <<< hauteur-titres */

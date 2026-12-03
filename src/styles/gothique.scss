@@ -354,3 +354,15 @@ $dossier: 'gothique';
     background-position: center;
 }
 /* <<< deplace-_23-regles-themes */
+
+/* >>> bouton-prendre-photo */
+.app-root-container button.rencontre-prendre-photo-btn {
+    background-color: var(--box-bg) !important;
+    background-image: none !important;
+    border: 3px solid var(--box-border) !important;
+    border-radius: 14px;
+    color: var(--box-text) !important;
+    text-shadow: none;
+    font-weight: 700;
+}
+/* <<< bouton-prendre-photo */

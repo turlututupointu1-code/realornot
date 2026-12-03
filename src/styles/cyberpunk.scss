@@ -381,3 +381,15 @@ $dossier: 'cyberpunk';
 
 .theme-cyberpunk .create-banner-title .create-banner-text { font-weight: 400 !important; }
 /* <<< deplace-_25-titres */
+
+/* >>> bouton-prendre-photo */
+.app-root-container button.rencontre-prendre-photo-btn {
+    background-color: var(--box-bg) !important;
+    background-image: none !important;
+    border: 3px solid var(--box-border) !important;
+    border-radius: 14px;
+    color: var(--box-text) !important;
+    text-shadow: none;
+    font-weight: 700;
+}
+/* <<< bouton-prendre-photo */

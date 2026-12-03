@@ -1,4 +1,5 @@
 /* src/pages/RencontreProfilPhotosPage.tsx */
+import IconeTitre from '../components/IconeTitre';
 import React, { useEffect, useState } from 'react';
 import * as RouterDom from 'react-router-dom';
 import { useUiLang, BanniereTitre } from '../communs';
@@ -38,7 +39,7 @@ const RencontreProfilPhotosPage: React.FC = () => {
         <div className="page-content-container create-page rencontre-page rencontre-souspage">
             <div className="titre-ligne">
                 <NavArrow direction="back" />
-                <BanniereTitre texte={profil?.prenom ?? pseudo ?? 'Profil'} />
+                <BanniereTitre texte={profil?.prenom ?? pseudo ?? 'Profil'}><IconeTitre pseudo={pseudo} /></BanniereTitre>
             </div>
 
             {photos.length === 0 && (

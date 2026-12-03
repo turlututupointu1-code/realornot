@@ -1,7 +1,11 @@
 /* src/pages/RencontrePhotosPage.tsx */
+import { useCameraCapture } from '../utils/useCameraCapture';
+import CropPhoto from '../components/CropPhoto';
+import ZoomBar from '../components/ZoomBar';
+import IconeTitre from '../components/IconeTitre';
 import React, { useEffect, useState } from 'react';
 import * as RouterDom from 'react-router-dom';
-import { useUiLang, BanniereTitre } from '../communs';
+import { useUiLang, useThemeAssets, BanniereTitre } from '../communs';
 import NavArrow from '../components/NavArrow';
 import type { PhotoRencontre } from '../utils/rencontre';
 import {
@@ -9,6 +13,7 @@ import {
     supprimerPhotoRencontre,
     definirPhotoPresentationRencontre,
     urlPhotoRencontre,
+    ajouterPhotoRencontre,
 } from '../utils/rencontre';
 
 const MAX_PHOTOS = 5;
@@ -32,6 +37,14 @@ const RencontrePhotosPage: React.FC = () => {
     const [chargement, setChargement] = useState(true);
     const [enCours, setEnCours] = useState(false);
     const [erreur, setErreur] = useState<string | null>(null);
+    const assets = useThemeAssets();
+    // Galerie et caméra ouvertes directement depuis cette page (aucune page intermédiaire).
+    const {
+        photoACadrer, setPhotoACadrer, photoDepuisCamera,
+        cameraActive, flash, plageZoom, niveauZoom,
+        ouvrirCamera, fermerCamera, capturerPhoto,
+        basculerFlash, basculerCamera, appliquerZoom, choisirDansGalerie,
+    } = useCameraCapture();
 
     useEffect(() => {
         (async () => {
@@ -70,18 +83,14 @@ const RencontrePhotosPage: React.FC = () => {
     // Case vide de la grille : va chercher directement une photo dans la
     // galerie (pas de choix intermédiaire) - l'appareil photo a son propre
     // bouton dédié juste en dessous de la grille (voir prendrePhoto).
-    // replace:true : cette page-détour ne doit jamais rester dans
-    // l'historique (voir RencontreAjouterPhoto.tsx, qui revient elle-même en
-    // replace) - sinon la flèche retour de "Mes photos" repasse par elle et
-    // rouvre la caméra/galerie au lieu de quitter la page.
     const ajouterPhotoDepuisGalerie = () => {
         if (enCours || photos.length >= MAX_PHOTOS) return;
-        navigate('/mode-reel/photos/ajouter', { state: { mode: 'galerie' }, replace: true });
+        choisirDansGalerie();
     };
 
     const prendrePhoto = () => {
         if (enCours || photos.length >= MAX_PHOTOS) return;
-        navigate('/mode-reel/photos/ajouter', { state: { mode: 'camera' }, replace: true });
+        ouvrirCamera();
     };
 
     const choisirPresentation = async (photoId: string) => {
@@ -114,6 +123,68 @@ const RencontrePhotosPage: React.FC = () => {
     };
 
     if (chargement) return null;
+
+    const confirmerRecadrage = async (recadree: string) => {
+        setPhotoACadrer(null);
+        setEnCours(true);
+        setErreur(null);
+        try {
+            const data = await ajouterPhotoRencontre(recadree);
+            setPhotos(data.photos);
+            setPhotoPresentationId(data.photoPresentationId);
+        } catch (err) {
+            setErreur(err instanceof Error ? err.message : "Impossible d'ajouter la photo.");
+        } finally {
+            setEnCours(false);
+        }
+    };
+
+    if (photoACadrer) {
+        return (
+            <CropPhoto
+                imageSrc={photoACadrer}
+                onCancel={async () => {
+                    if (photoDepuisCamera) await ouvrirCamera();
+                    setPhotoACadrer(null);
+                }}
+                onConfirm={confirmerRecadrage}
+            />
+        );
+    }
+
+    if (cameraActive) {
+        return (
+            <div className="camera-overlay">
+                <div className="camera-controls-panel">
+                    {plageZoom.max > plageZoom.min && (
+                        <ZoomBar
+                            min={plageZoom.min}
+                            max={plageZoom.max}
+                            value={niveauZoom}
+                            onChange={appliquerZoom}
+                            className="camera-zoom-bar"
+                        />
+                    )}
+                    <div className="camera-bottom-row">
+                        <button type="button" className="camera-back-app-btn" onClick={fermerCamera} aria-label={t.retour}>
+                            <img src={assets.fleche} alt="" className="fleche-icone fleche-retour" />
+                        </button>
+                        <div className="camera-controls-row">
+                            <button type="button" className="camera-btn" onClick={basculerFlash} aria-label={t.flash} data-active={flash !== 'off'}>
+                                <img src={assets.flash} alt="" className="camera-btn-icon" />
+                            </button>
+                            <button type="button" className="camera-capture-btn" onClick={capturerPhoto} aria-label={t.creer}>
+                                <img src={assets.capture} alt="" className="camera-capture-btn-icon" />
+                            </button>
+                            <button type="button" className="camera-btn" onClick={basculerCamera} aria-label={t.basculerCamera}>
+                                <img src={assets.basculer} alt="" className="camera-btn-icon" />
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        );
+    }
 
     const cases = Array.from({ length: MAX_PHOTOS }, (_, i) => photos[i] ?? null);
 
@@ -160,7 +231,7 @@ const RencontrePhotosPage: React.FC = () => {
         <div className="page-content-container create-page rencontre-page rencontre-souspage">
             <div className="titre-ligne">
                 <NavArrow direction="back" />
-                <BanniereTitre texte={t.mesPhotosTitre ?? 'Mes photos'} />
+                <BanniereTitre texte={t.mesPhotosTitre ?? 'Mes photos'}><IconeTitre /></BanniereTitre>
             </div>
 
             <div className="create-box rencontre-bio-box">

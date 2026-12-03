@@ -4777,16 +4777,12 @@ def chat_with_character():
         # >>> chat-consigne
         _consignes = (
             "Tu joues un personnage dans une conversation. Reste toujours dans ce personnage et fais des réponses courtes (1 à 3 phrases).\n"
-            "Actions et pensées : pour décrire une action que tu fais ou une pensée intime, encadre-la entre deux astérisques simples, "
-            "par exemple *je m'assois sur le canapé* ou *je me dis qu'il est charmant*. Jamais pour le dialogue parlé. "
-            "Encadre CHAQUE action et CHAQUE pensée, sans exception, même en tout début de message.\n"
-            "Ce que l'utilisateur écrit : un geste ou un mouvement entre astérisques est une action visible, tu peux y réagir directement. "
-            "Un jugement, un sentiment ou une observation entre astérisques est une pensée intime, non dite à voix haute : "
-            "tu ne l'as pas entendue, donc tu ne réponds JAMAIS à son contenu avec des mots. Mais tu t'en sers : elle guide ta façon "
-            "d'agir et de réagir (rougir, sourire, détourner le regard, te rapprocher...), sans jamais en parler.\n"
-            "Exemple : si l'utilisateur écrit « *il s'assoit sur le canapé* Tu vas bien aujourd'hui ? *elle est vraiment jolie* », "
-            "tu réagis au fait qu'il s'assoit, tu réponds à « Tu vas bien aujourd'hui ? », et tu ne dis RIEN sur le fait d'être jolie : "
-            "tu peux seulement rougir ou sourire."
+            "Comment écrire : les lieux et les actions se mettent entre astérisques simples (*dans la cuisine, je m'assois près de toi*). "
+            "Tes pensées secrètes se mettent entre parenthèses ((j'aime bien sa voix)). "
+            "En dehors de ces signes, uniquement ce que tu dis à voix haute. Encadre CHAQUE lieu, action et pensée.\n"
+            "Les lieux et les actions que la personne écrit entre astérisques sont réels et visibles : "
+            "tiens-en compte dans ce que tu fais et ce que tu dis.\n"
+            "Tes pensées entre parenthèses restent silencieuses : ne les répète jamais à voix haute."
         )
         _perso = f"Nom : {name}.\n"
         if description:
@@ -4823,11 +4819,29 @@ def chat_with_character():
         messages = [{"role": "system", "content": system_prompt}]
         if salutation:
             messages.append({"role": "assistant", "content": salutation})
-        for entry in history:
+        # >>> pensees
+        import re as _re
+        _parentheses = r"[(（]([^()（）]*)[)）]"
+        _dernier = max((i for i, h in enumerate(history) if h.get("sender") == "user"), default=-1)
+        _pensees = []
+        for i, entry in enumerate(history):
             role = "user" if entry.get("sender") == "user" else "assistant"
             text = entry.get("text") or ""
+            if role == "user" and text:
+                if i == _dernier:
+                    _pensees = [p.strip() for p in _re.findall(_parentheses, text) if p.strip()]
+                # Les pensées ne font pas partie de ce que le personnage entend.
+                text = _re.sub(r"\s*" + _parentheses, "", text).strip() or "…"
             if text:
                 messages.append({"role": role, "content": text})
+        if _pensees:
+            messages.append({"role": "system", "content": (
+                "Indication secrète pour ton jeu. La personne pense, sans le dire : "
+                + " ; ".join(_pensees)
+                + ". Tu ne l'as pas entendu. Sers-t'en pour choisir ton attitude, tes gestes et ton ton, "
+                  "mais ne cite pas cette pensée, n'y réponds pas et ne dis pas que tu la connais."
+            )})
+        # <<< pensees
 
     try:
         # En mode "chat" normal, le modèle omet parfois tout dialogue et ne
@@ -4918,7 +4932,7 @@ def chat_with_character():
         if mode != "etat_seul":
             incrementer_nb_messages(data.get("creationId"))
 
-            return jsonify({"reply": reply, "etatDelta": etat_delta or etat_delta_vide()})
+        return jsonify({"reply": reply, "etatDelta": etat_delta or etat_delta_vide()})
     except Exception as e:
         return jsonify({"error": str(e)}), 500
 

@@ -14,6 +14,7 @@ import Voice from '../plugins/voice';
 import { envoyerSignalement } from '../utils/signalements';
 import { useTraductionCreation } from '../utils/traduction';
 import FormeBulle from '../components/FormeBulle';
+import '../styles/pensees.css';
 
 interface PersonnageState {
     creation?: {
@@ -101,7 +102,7 @@ const IconCopier: React.FC = () => (
 // le CSS), astérisques conservés de part et d'autre pour rester visible que
 // c'est une action/pensée. Le personnage applique la même convention côté
 // serveur (voir system_prompt).
-const ACTION_RE = /\*(.+?)\*/g;
+const ACTION_RE = /\*(.+?)\*|\(([^()]+)\)/g; // *lieu ou action*  (pensée)
 
 const rendreTexteAvecActions = (texte: string): React.ReactNode[] => {
     texte = texte.replace(/\[([^\]]+)\]/g, '*$1*'); // [action] affiché comme *action*
@@ -117,7 +118,7 @@ const rendreTexteAvecActions = (texte: string): React.ReactNode[] => {
             const debut = match.index ?? 0;
             ajouterDialogue(texte.slice(dernierIndex, debut));
             parties.push(
-                <em key={cle++} className="personnage-texte-action">{`*${match[1]}*`}</em>
+                <em key={cle++} className={match[1] !== undefined ? "personnage-texte-action" : "personnage-texte-action personnage-texte-pensee"}>{match[0]}</em>
             );
             dernierIndex = debut + match[0].length;
         }
@@ -153,7 +154,7 @@ const PersonnagePage: React.FC = () => {
         // puisque l'italique qui les distingue à l'écran ne se voit pas à
         // l'oral - sans ça, un auditeur ne peut pas savoir que ce passage
         // n'est pas du dialogue parlé.
-        const texteAnnonce = texte.replace(/\*(.+?)\*/g, 'action, $1, fin action,');
+        const texteAnnonce = texte.replace(/\([^()]*\)/g, '').replace(/\*(.+?)\*/g, 'action, $1, fin action,');
         Voice.speak({
             text: texteAnnonce,
             pitch: parametresVoix.pitch,
@@ -344,10 +345,10 @@ const PersonnagePage: React.FC = () => {
     //   (depuis le dernier point/!/?, pas juste le dernier mot) ;
     // - sinon (rien à entourer, curseur en zone vide), insère une paire *
     //   vide avec le curseur placé au milieu, prêt à taper dedans.
-    const handleInsererAsterisques = () => {
+    const handleInsererAsterisques = (ouvre = '*', ferme = '*') => {
         const champ = chatInputRef.current;
         if (!champ) {
-            setDraft((prev) => `${prev}*`);
+            setDraft((prev) => `${prev}${ouvre}`);
             return;
         }
         const debut = champ.selectionStart ?? draft.length;
@@ -355,7 +356,7 @@ const PersonnagePage: React.FC = () => {
 
         if (debut !== fin) {
             const texteSelectionne = draft.slice(debut, fin);
-            const nouveauTexte = `${draft.slice(0, debut)}*${texteSelectionne}*${draft.slice(fin)}`;
+            const nouveauTexte = `${draft.slice(0, debut)}${ouvre}${texteSelectionne}${ferme}${draft.slice(fin)}`;
             setDraft(nouveauTexte);
             const positionCurseur = debut + 1 + texteSelectionne.length + 1;
             requestAnimationFrame(() => {
@@ -376,7 +377,7 @@ const PersonnagePage: React.FC = () => {
         if (debutPhrase > 0 && '.!?'.includes(draft[debutPhrase - 1])) {
             debutPhrase -= 1;
         }
-        while (debutPhrase > 0 && !'.!?'.includes(draft[debutPhrase - 1])) {
+        while (debutPhrase > 0 && !'.!?*()'.includes(draft[debutPhrase - 1])) {
             debutPhrase -= 1;
         }
         while (debutPhrase < debut && /\s/.test(draft[debutPhrase])) {
@@ -384,8 +385,8 @@ const PersonnagePage: React.FC = () => {
         }
         const phraseAvantCurseur = draft.slice(debutPhrase, debut);
 
-        if (phraseAvantCurseur) {
-            const nouveauTexte = `${draft.slice(0, debutPhrase)}*${phraseAvantCurseur}*${draft.slice(debut)}`;
+        if (phraseAvantCurseur && !/\s/.test(draft[debut - 1])) { // curseur-espace
+            const nouveauTexte = `${draft.slice(0, debutPhrase)}${ouvre}${phraseAvantCurseur}${ferme}${draft.slice(debut)}`;
             setDraft(nouveauTexte);
             const positionCurseur = debutPhrase + 1 + phraseAvantCurseur.length + 1;
             requestAnimationFrame(() => {
@@ -395,7 +396,7 @@ const PersonnagePage: React.FC = () => {
             return;
         }
 
-        const nouveauTexte = `${draft.slice(0, debut)}**${draft.slice(debut)}`;
+        const nouveauTexte = `${draft.slice(0, debut)}${ouvre}${ferme}${draft.slice(debut)}`;
         setDraft(nouveauTexte);
         const positionCurseur = debut + 1;
         requestAnimationFrame(() => {
@@ -403,6 +404,8 @@ const PersonnagePage: React.FC = () => {
             champ.setSelectionRange(positionCurseur, positionCurseur);
         });
     };
+
+    const handleInsererPensee = () => handleInsererAsterisques('(', ')');
 
     const handleSend = async () => {
         const text = draft.trim();
@@ -892,8 +895,17 @@ const PersonnagePage: React.FC = () => {
                     />
                     <button
                         type="button"
+                        className="personnage-chat-insert-asterisques personnage-chat-insert-pensee"
+                        onClick={handleInsererPensee}
+                        aria-label="Insérer une pensée entre parenthèses"
+                        disabled={editingId !== null}
+                    >
+                        ()
+                    </button>
+                    <button
+                        type="button"
                         className="personnage-chat-insert-asterisques"
-                        onClick={handleInsererAsterisques}
+                        onClick={() => handleInsererAsterisques()}
                         aria-label="Insérer une action ou une pensée entre *"
                         disabled={editingId !== null}
                     >

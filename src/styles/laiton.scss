@@ -336,3 +336,15 @@ $dossier: 'laiton';
     --img-coque-reel: url('../images/#{$dossier}/coque2.webp'); // coque du côté « Personne réelle » (choisie à la place de --img-coque, voir base.scss)
     --coque-radius: calc(var(--coque-h) * 38 / 883);
 }
+
+/* >>> bouton-prendre-photo */
+.app-root-container button.rencontre-prendre-photo-btn {
+    background-color: var(--box-bg) !important;
+    background-image: none !important;
+    border: 3px solid var(--box-border) !important;
+    border-radius: 14px;
+    color: var(--box-text) !important;
+    text-shadow: none;
+    font-weight: 700;
+}
+/* <<< bouton-prendre-photo */

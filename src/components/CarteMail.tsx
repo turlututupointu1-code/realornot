@@ -37,7 +37,7 @@ const CarteMail: React.FC<Props> = ({ message, estMoi, lu, ouvert, imageRecu, im
             {ouvert && (
                 <div className="create-box mail-carte-texte">
                     <p className="personnage-field-text">{message.texte}</p>
-                    {message.photo && <PhotoCourrier id={message.id} />}
+                    {message.photo && <PhotoCourrier id={message.id} repliable />}
                 </div>
             )}
             {ouvert && (

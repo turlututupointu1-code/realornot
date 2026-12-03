@@ -47,7 +47,7 @@ const BoutonDirect: React.FC<Props> = ({ pseudo, prenom }) => {
             type="button"
             title={libelle}
             aria-label={libelle}
-            className={`rencontre-action-bouton-compact rencontre-direct-btn${images.decrocher ? ' bouton-icone' : ''}${attente ? ' rencontre-direct-btn--attente' : ''}`}
+            className={`rencontre-action-bouton-compact rencontre-direct-btn${images.decrocher ? ' bouton-image' : ''}${attente ? ' rencontre-direct-btn--attente' : ''}`}
             onClick={() => navigate(`/mode-reel/direct/${pseudo}`, { state: { prenom } })}
         >
             {images.decrocher ? <img className="video-direct-icone" src={images.decrocher} alt="" /> : libelle}

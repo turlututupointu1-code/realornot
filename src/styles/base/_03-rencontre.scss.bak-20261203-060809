@@ -1,0 +1,330 @@
+// src/styles/base/_03-rencontre.scss
+// Côté « Personne réelle » : photos, questionnaire, catégories.
+
+// Sous-pages "Personne réelle" sans bouton burger : pas besoin de réserver sa place en haut.
+.rencontre-souspage {
+    padding-top: calc(12px + var(--safe-top)) !important;
+}
+.rencontre-bio-box {
+    margin-top: 20px;
+    border-width: 5px;
+}
+// Message de bienvenue (compte déjà existant) centré sous le bandeau-titre.
+.rencontre-bienvenue-centre {
+    @extend %flex-center;
+    min-height: calc(100vh - 220px);
+}
+.rencontre-bienvenue-centre .rencontre-bio-box {
+    margin-top: 0;
+    width: 100%;
+}
+// Page "Mes photos" : 5 emplacements, 3 en pleine largeur puis 2 centrés en dessous.
+.rencontre-photos-grille {
+    display: grid;
+    gap: 12px;
+    margin-top: 16px;
+}
+.rencontre-photos-grille--haut {
+    grid-template-columns: repeat(3, 1fr);
+}
+.rencontre-photos-grille--bas {
+    grid-template-columns: repeat(2, 1fr);
+    width: 66.6%;
+    margin-left: auto;
+    margin-right: auto;
+}
+.rencontre-photo-case {
+    position: relative;
+    aspect-ratio: 1 / 1;
+    border-radius: 14px;
+    overflow: hidden;
+    cursor: pointer;
+    padding: 0;
+}
+.rencontre-photo-case--vide {
+    @extend %flex-center;
+    // Même couleur que la bordure des boîtes du questionnaire (--box-border).
+    border: 1.5px dashed var(--box-border);
+    // Dégradé opaque : un fond translucide rendait le "+" à peine visible sur l'image de fond.
+    background: linear-gradient(135deg, $c-halo-grey, $c-halo-dark);
+    font-size: 2em;
+    font-weight: 700;
+    color: $c-white;
+}
+.rencontre-photo-case img {
+    @extend %full-bleed-cover;
+    display: block;
+    border: var(--border-width) solid var(--photo-border-color);
+    border-radius: 14px;
+    box-sizing: border-box;
+}
+.rencontre-photo-case--presentation {
+    background: var(--box-border);
+}
+.rencontre-photo-case--presentation img {
+    border: var(--border-width) solid var(--box-border);
+}
+.rencontre-photo-supprimer {
+    @extend %flex-center;
+    position: absolute;
+    top: 6px;
+    right: 6px;
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    border: var(--border-width) solid $c-white;
+    background: $c-danger;
+    color: $c-white;
+    cursor: pointer;
+    font-size: 1.1em;
+    font-weight: 700;
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.5);
+    padding: 0;
+}
+.rencontre-photo-bandeau {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    background: var(--box-border);
+    color: var(--photo-bandeau-text);
+    font-size: 0.7em;
+    font-weight: 600;
+    text-align: center;
+    padding: 3px 0;
+}
+.rencontre-aucune-photo {
+    text-align: center;
+}
+// Bouton "prendre une photo" sous la grille, même style que les cases vides ; grisé une fois les 5 photos prises.
+.rencontre-prendre-photo-btn {
+    @extend %flex-center;
+    gap: 10px;
+    width: 100%;
+    margin-top: 16px;
+    padding: 12px;
+    border: none;
+    background-color: transparent;
+    background-size: 100% 100%;
+    background-repeat: no-repeat;
+    color: $c-white;
+    font-size: 0.95rem;
+    font-weight: 600;
+    cursor: pointer;
+    background-image: var(--img-btn-prendre-photo);
+}
+.rencontre-prendre-photo-btn img {
+    width: 28px;
+    height: 28px;
+    object-fit: contain;
+}
+// Photo agrandie en plein écran au clic sur une vignette, touche n'importe où pour refermer.
+.rencontre-photo-agrandie-overlay {
+    @extend %flex-center;
+    position: fixed;
+    inset: 0;
+    background: $c-photo-overlay;
+    z-index: 60;
+    padding: 24px;
+    box-sizing: border-box;
+}
+.rencontre-photo-agrandie-img {
+    max-width: 100%;
+    max-height: 100%;
+    object-fit: contain;
+    border-radius: var(--radius-small);
+}
+// Photo de présentation réduite en tête du profil consulté (simple point d'entrée, pas la page de détail).
+.rencontre-profil-photo {
+    display: block;
+    max-width: 100%;
+    max-height: 32vh;
+    width: auto;
+    height: auto;
+    object-fit: contain;
+    border-radius: 14px;
+    margin: 20px auto;
+    border: var(--border-width) solid $c-popup-accueil-border;
+}
+// Langue(s), genre, orientation : grille à 3 colonnes fixes pour que les boutons s'alignent en colonne.
+.rencontre-reponses-verticales .details-suggestions-row {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+}
+
+// Menu déroulant par catégorie : un bouton par catégorie, les questions apparaissent en dessous au clic.
+.rencontre-categorie-toggle .details-voix-content {
+    justify-content: center;
+    gap: 8px;
+}
+.rencontre-categorie-toggle .moi-avatar-chevron {
+    font-size: 1.4em;
+    position: absolute;
+    right: 18px;
+}
+.rencontre-categorie-toggle .details-voix-label {
+    color: var(--categorie-label-color);
+    font-weight: var(--categorie-label-weight);
+    // Même taille que .create-textarea, pour rester cohérent.
+    font-size: 0.9em;
+}
+.rencontre-categorie-contenu-wrapper {
+    display: grid;
+    grid-template-rows: 0fr;
+    margin-top: 0;
+    // margin-top volontairement hors de la transition, pour rester accroché au bouton pendant l'animation.
+    transition: grid-template-rows 0.25s ease-out;
+}
+.rencontre-categorie-contenu-wrapper.ouvert {
+    grid-template-rows: 1fr;
+}
+// Élément intermédiaire (overflow:hidden + min-height:0) pour que l'accordéon se réduise vraiment à 0.
+.rencontre-categorie-contenu-clip {
+    overflow: hidden;
+    min-height: 0;
+}
+.rencontre-btn-enregistrer {
+    margin-top: 24px;
+}
+
+/* >>> direct */
+// Discussion en direct : bouton « Direct » de la conversation par mail et bandeau d'état de la page « Direct ».
+// La couleur de l'animation est réglée par thème (--direct-attente-couleur, dans le fichier du thème).
+.rencontre-direct-btn {
+    margin-right: 6px;
+}
+.rencontre-direct-btn.rencontre-direct-btn--attente {
+    border-color: var(--direct-attente-couleur, #7cfc9a);
+    animation: rencontre-direct-pulse 1.4s ease-in-out infinite;
+}
+@keyframes rencontre-direct-pulse {
+    0%, 100% { box-shadow: 0 0 0 0 transparent; }
+    50% { box-shadow: 0 0 10px 3px var(--direct-attente-couleur, #7cfc9a); }
+}
+.rencontre-direct-bandeau {
+    text-align: center;
+    font-size: 0.85em;
+    margin: 6px 0;
+    padding: 6px 10px;
+    color: var(--direct-bandeau-couleur, #ff0000);
+    font-weight: 700;
+}
+/* <<< direct */
+
+/* >>> mail-actions */
+// Page mail : boutons Direct / Bloquer / Signaler sur une ligne sous le titre.
+// Seuls les 3 boutons de la ligne sont touchés (pas les fenêtres Bloquer / Signaler qui s'ouvrent depuis cette ligne).
+.rencontre-mail-actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: center;
+    gap: 3%;
+    width: 100%;
+    margin: 2% 0 3%;
+}
+.rencontre-mail-actions > .rencontre-header-actions {
+    display: contents;
+}
+.rencontre-mail-actions > button,
+.rencontre-mail-actions > .rencontre-header-actions > button {
+    position: static;
+    margin: 0;
+    font-size: min(4.6vw, 26px);
+    padding: 0.45em 1.3em;
+    white-space: nowrap;
+}
+/* <<< mail-actions */
+
+/* >>> signaler-motifs */
+// Motifs de la fenêtre « Signaler » ouverte depuis la page mail : même rendu image que .signaler-page (page de l'IA).
+.profil-recommencer-confirmation .signaler-motif-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-sizing: border-box;
+    width: 80%;
+    align-self: center;
+    aspect-ratio: 400 / 113;
+    padding: 0 14%;
+    border: none;
+    border-radius: 0;
+    background: var(--img-btn-annuler) center / 100% 100% no-repeat;
+    color: #fff;
+    text-shadow: 0 1px 3px rgba(0, 0, 0, 0.8);
+    line-height: 1.15;
+    cursor: pointer;
+}
+.profil-recommencer-confirmation .signaler-motif-btn-actif {
+    background-image: var(--img-btn-continuer);
+}
+/* <<< signaler-motifs */
+
+/* >>> mail-cartes */
+// Page mail : chaque mail est une image (reçu / lu / envoyé) avec sa date ; tailles en % de la largeur, texte en vw plafonné.
+.mail-carte {
+    display: flex;
+    flex-direction: column;
+    gap: 2%;
+    width: 100%;
+    margin-bottom: 4%;
+}
+.mail-carte-entete {
+    display: flex;
+    align-items: center;
+    gap: 4%;
+    width: 100%;
+    padding: 0;
+    border: none;
+    background: none;
+    color: var(--box-text, inherit);
+    text-align: left;
+    cursor: pointer;
+}
+.mail-carte--moi .mail-carte-entete {
+    flex-direction: row-reverse;
+    text-align: right;
+}
+.mail-carte-image {
+    width: 22%;
+    height: auto;
+    flex-shrink: 0;
+}
+.mail-carte-date {
+    font-size: min(3.8vw, 18px);
+}
+.mail-carte--nonlu .mail-carte-date {
+    font-weight: 700;
+}
+.mail-carte-texte {
+    margin: 0;
+}
+/* <<< mail-cartes */
+
+/* >>> mail-photo */
+// Photos des mails (tailles en % de la largeur) et bouton photo de la barre de saisie.
+.mail-photo {
+    display: block;
+    width: 100%;
+    height: auto;
+    margin-top: 2%;
+    border-radius: 3%;
+}
+.rencontre-photo-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+}
+.rencontre-photo-btn img {
+    width: 100%;
+    height: auto;
+}
+.mail-etat {
+    display: block;
+    margin-top: 2%;
+    font-size: min(3.2vw, 14px);
+    opacity: 0.8;
+    text-align: right;
+}
+/* <<< mail-photo */

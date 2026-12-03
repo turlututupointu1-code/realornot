@@ -1,0 +1,60 @@
+/* src/components/IconeTitre.tsx */
+import React, { useEffect, useState } from 'react';
+import { useThemeAssets } from '../assets/themeAssets';
+import { obtenirProfilsRencontre, obtenirQuestionsRencontre, urlPhotoRencontre } from '../utils/rencontre';
+import '../styles/icone-titre.css';
+
+interface Props {
+    // Page ordinaire : une image du thème. Page d'une personne : son pseudo.
+    image?: 'appareilphoto' | 'compatibilite' | 'messages' | 'recherche';
+    pseudo?: string;
+}
+
+type Personne = { photo?: string; genre?: 'homme' | 'femme' };
+
+// Icône du cercle des titres : la photo de présentation de la personne, sinon profil homme / femme.
+const IconeTitre: React.FC<Props> = ({ image, pseudo }) => {
+    const assets = useThemeAssets();
+    const [personne, setPersonne] = useState<Personne>({});
+
+    useEffect(() => {
+        let annule = false;
+        setPersonne({});
+        if (!pseudo) return undefined;
+        (async () => {
+            try {
+                const [profils, questions] = await Promise.all([obtenirProfilsRencontre(), obtenirQuestionsRencontre('fr')]);
+                const profil = profils.find((p) => p.pseudo === pseudo);
+                if (annule || !profil) return;
+                const photo = profil.photos?.find((p) => p.id === profil.photoPresentationId);
+                const index = profil.reponses?.genre;
+                const texte = index === undefined ? '' : String(questions.find((q) => q.id === 'genre')?.options[index] ?? '');
+                setPersonne({
+                    photo: photo ? urlPhotoRencontre(photo) : undefined,
+                    genre: /femme/i.test(texte) ? 'femme' : /homme/i.test(texte) ? 'homme' : undefined,
+                });
+            } catch {
+                // Hors-ligne : pas d'icône.
+            }
+        })();
+        return () => {
+            annule = true;
+        };
+    }, [pseudo]);
+
+    if (image) return <img src={assets[image]} alt="" className="create-banner-icon" />;
+    if (personne.photo) {
+        return (
+            <img
+                src={personne.photo}
+                alt=""
+                className="create-banner-icon icone-titre-visage"
+                onError={() => setPersonne((p) => ({ genre: p.genre }))}
+            />
+        );
+    }
+    if (!personne.genre) return null;
+    return <img src={personne.genre === 'femme' ? assets.profilFemme : assets.profilHomme} alt="" className="create-banner-icon" />;
+};
+
+export default IconeTitre;

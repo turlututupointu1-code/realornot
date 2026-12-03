@@ -47,7 +47,6 @@ const RencontreProfilPage = lazy(() => import('./pages/RencontreProfilPage'));
 const RencontreProfilPhotosPage = lazy(() => import('./pages/RencontreProfilPhotosPage'));
 const RencontreProfilDetailsPage = lazy(() => import('./pages/RencontreProfilDetailsPage'));
 const RencontrePhotosPage = lazy(() => import('./pages/RencontrePhotosPage'));
-const RencontreAjouterPhoto = lazy(() => import('./pages/RencontreAjouterPhoto'));
 const RencontreVuesPage = lazy(() => import('./pages/RencontreVuesPage'));
 const RencontreMessagesPage = lazy(() => import('./pages/RencontreMessagesPage'));
 const RencontreConversationPage = lazy(() => import('./pages/RencontreConversationPage'));
@@ -132,7 +131,6 @@ const AppContent: React.FC = () => {
                     <RouterDom.Route path="/mode-ia/categorie/:categorie" element={<HomePage searchTerm={searchTerm} />} />
                     <RouterDom.Route path="/mode-reel" element={<ModeReelGuard><RencontrePage /></ModeReelGuard>} />
                     <RouterDom.Route path="/mode-reel/photos" element={<ModeReelGuard><RencontrePhotosPage /></ModeReelGuard>} />
-                    <RouterDom.Route path="/mode-reel/photos/ajouter" element={<ModeReelGuard><RencontreAjouterPhoto /></ModeReelGuard>} />
                     <RouterDom.Route path="/mode-reel/vues" element={<ModeReelGuard><RencontreVuesPage /></ModeReelGuard>} />
                     <RouterDom.Route path="/mode-reel/messages" element={<ModeReelGuard><RencontreMessagesPage /></ModeReelGuard>} />
                     <RouterDom.Route path="/mode-reel/messages/:pseudo" element={<ModeReelGuard><RencontreConversationPage /></ModeReelGuard>} />

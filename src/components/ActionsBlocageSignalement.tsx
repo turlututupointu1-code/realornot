@@ -106,7 +106,7 @@ const ActionsBlocageSignalement: React.FC<Props> = ({ pseudo, variante, onBloque
             <div className={variante === 'grand' ? 'rencontre-actions-blocage' : 'rencontre-header-actions'}>
                 <button
                     type="button"
-                    className={`${classeBouton}${iconeBloquer ? ' bouton-icone' : ''}`}
+                    className={`${classeBouton}${iconeBloquer ? ' bouton-image' : ''}`}
                     onClick={handleBloquer}
                     title={t.bloquerBtn ?? 'Bloquer'}
                     aria-label={t.bloquerBtn ?? 'Bloquer'}
@@ -115,7 +115,7 @@ const ActionsBlocageSignalement: React.FC<Props> = ({ pseudo, variante, onBloque
                 </button>
                 <button
                     type="button"
-                    className={`${classeBouton}${iconeSignaler ? ' bouton-icone' : ''}`}
+                    className={`${classeBouton}${iconeSignaler ? ' bouton-image' : ''}`}
                     onClick={() => setSignalementOuvert(true)}
                     title={t.signalerBtn ?? 'Signaler'}
                     aria-label={t.signalerBtn ?? 'Signaler'}

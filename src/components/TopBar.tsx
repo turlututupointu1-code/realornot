@@ -1,4 +1,5 @@
 /* src/components/TopBar.tsx */
+import IconeTitre from './IconeTitre';
 import React, { useEffect, useRef, useState } from 'react';
 import * as RouterDom from 'react-router-dom';
 import { Capacitor } from '@capacitor/core';
@@ -662,7 +663,7 @@ const TopBar: React.FC<TopBarProps> = ({ searchTerm, onSearchChange, sansRecherc
             {/* Côté « Personne réelle » : la barre de titre prend l'emplacement de la barre de recherche, à côté du burger (comme côté IA) */}
             {sansRecherche && (
                 <div className="search-bar-wrapper">
-                <BanniereTitre texte={t.rencontreTitre ?? 'Profil de rencontre'} />
+                <BanniereTitre texte={t.rencontreTitre ?? 'Profil de rencontre'}><IconeTitre /></BanniereTitre>
                 </div>
             )}
             </div>

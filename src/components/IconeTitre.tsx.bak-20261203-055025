@@ -1,0 +1,48 @@
+/* src/components/IconeTitre.tsx */
+// version-genre
+import React, { useEffect, useState } from 'react';
+import { useThemeAssets } from '../assets/themeAssets';
+import { obtenirMonProfilRencontre, obtenirProfilsRencontre, obtenirQuestionsRencontre } from '../utils/rencontre';
+
+interface Props {
+    // Page des compatibilités : son image. Sinon profil homme / femme :
+    // de la personne (pseudo), ou le mien sans pseudo.
+    image?: 'compatibilite';
+    pseudo?: string;
+}
+
+const IconeTitre: React.FC<Props> = ({ image, pseudo }) => {
+    const assets = useThemeAssets();
+    const [genre, setGenre] = useState<'homme' | 'femme' | null>(null);
+
+    useEffect(() => {
+        let annule = false;
+        setGenre(null);
+        if (image) return undefined;
+        (async () => {
+            try {
+                const [profil, questions] = await Promise.all([
+                    pseudo
+                        ? obtenirProfilsRencontre().then((liste) => liste.find((p) => p.pseudo === pseudo))
+                        : obtenirMonProfilRencontre(),
+                    obtenirQuestionsRencontre('fr'),
+                ]);
+                const index = profil?.reponses?.genre;
+                if (annule || index === undefined) return;
+                const texte = String(questions.find((q) => q.id === 'genre')?.options[index] ?? '');
+                setGenre(/femme/i.test(texte) ? 'femme' : /homme/i.test(texte) ? 'homme' : null);
+            } catch {
+                // Hors-ligne : pas d'icône.
+            }
+        })();
+        return () => {
+            annule = true;
+        };
+    }, [image, pseudo]);
+
+    if (image) return <img src={assets[image]} alt="" className="create-banner-icon" />;
+    if (!genre) return null;
+    return <img src={genre === 'femme' ? assets.profilFemme : assets.profilHomme} alt="" className="create-banner-icon" />;
+};
+
+export default IconeTitre;

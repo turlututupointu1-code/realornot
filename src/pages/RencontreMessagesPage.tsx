@@ -1,4 +1,5 @@
 /* src/pages/RencontreMessagesPage.tsx */
+import IconeTitre from '../components/IconeTitre';
 import React, { useEffect, useState } from 'react';
 import * as RouterDom from 'react-router-dom';
 import { useUiLang, BanniereTitre } from '../communs';
@@ -33,7 +34,7 @@ const RencontreMessagesPage: React.FC = () => {
         <div className="page-content-container create-page moi-page rencontre-liste-page">
             <div className="titre-ligne">
                 <NavArrow direction="back" />
-                <BanniereTitre texte={t.messagesPageTitre ?? 'Messages'} />
+                <BanniereTitre texte={t.messagesPageTitre ?? 'Messages'}><IconeTitre /></BanniereTitre>
             </div>
 
             {conversations.length === 0 && (

@@ -1,4 +1,5 @@
 /* src/pages/RencontreConversationPage.tsx */
+import IconeTitre from '../components/IconeTitre';
 import React, { useEffect, useRef, useState } from 'react';
 import * as RouterDom from 'react-router-dom';
 import FormeBulle from '../components/FormeBulle';
@@ -183,7 +184,7 @@ const RencontreConversationPage: React.FC = () => {
             <div className={`barre-haut-collante${barreVisible ? '' : ' barre-haut-cachee'}`}>
 <div className="titre-ligne">
 <NavArrow direction="back" />
-<BanniereTitre texte={`${(t as unknown as Record<string, string | undefined>).mailDe ?? 'Mail de'} ${autrePrenom ?? ''}`} />
+<BanniereTitre texte={`${(t as unknown as Record<string, string | undefined>).mailDe ?? 'Mail de'} ${autrePrenom ?? ''}`}><IconeTitre pseudo={autrePseudo} /></BanniereTitre>
 </div>
 <div className="rencontre-mail-actions">
             {autrePseudo && (
@@ -239,7 +240,7 @@ const RencontreConversationPage: React.FC = () => {
                                     >
                                         <FormeBulle />
 <p className="personnage-field-text">{message.texte}</p>
-{message.photo && <PhotoCourrier id={message.id} />}
+{message.photo && <PhotoCourrier id={message.id} repliable />}
 {message.de === monPseudo && libelleEtatMail(message.etat, t as unknown as Record<string, string | undefined>) && (
 <span className="mail-etat">{libelleEtatMail(message.etat, t as unknown as Record<string, string | undefined>)}</span>
 )}
