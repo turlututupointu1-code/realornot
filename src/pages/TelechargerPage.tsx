@@ -6,7 +6,7 @@ import { obtenirReleases, urlTelechargementRelease, type Releases, type Platefor
 
 // Page publique de téléchargement (voir spec_page_telechargement.md) -
 // accessible sans compte ni connexion, distincte de la mise à jour in-app
-// Android (UpdatePrompt.tsx) qui reste inchangée.
+// Android (PageMiseAJour.tsx) qui reste inchangée.
 const PLATEFORMES: { cle: Plateforme; label: string }[] = [
     { cle: 'android', label: 'Android' },
     { cle: 'windows', label: 'Windows' },

@@ -43,8 +43,8 @@ $dossier: 'gothique';
     --details-textarea-placeholder-opacity: 0.6; // opacité de ce texte indicatif
 
     // ---- Popups ----
-    --update-prompt-bg: var(--panel-dark-bg); // fond des popups (signalement, mise à jour...)
-    --update-prompt-border-color: #333333; // bordure des popups
+    --page-bas-bg: var(--panel-dark-bg); // fond des popups (signalement, mise à jour...)
+    --page-bas-border-color: #333333; // bordure des popups
     --popup-progress-track-bg: rgba(255, 255, 255, 0.12); // rail de la barre de téléchargement
     --popup-progress-fill-bg: var(--box-accent); // remplissage de la barre de téléchargement
 
@@ -348,7 +348,7 @@ $dossier: 'gothique';
 // ============================================================
 //   POPUP "SIGNALER CE PERSONNAGE" - fond d'écran
 // ============================================================
-.theme-gothique .update-prompt-box:has(.signaler-motifs) {
+.theme-gothique .page-bas-box:has(.signaler-motifs) {
     background-image: var(--wallpaper);
     background-size: cover;
     background-position: center;

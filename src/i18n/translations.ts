@@ -169,17 +169,17 @@ export interface Translations {
     // Bouton de l'écran intermédiaire (réponse à la question secrète) du
     // parcours "mot de passe oublié", avant l'écran du nouveau mot de passe
     // (voir mode 'reinitialiser' puis 'nouveau-mot-de-passe' dans
-    // PopupPseudo.tsx).
+    // ConnexionCompte.tsx).
     confirmerBtn?: string;
     // En-tête au-dessus de la question secrète elle-même (voir
-    // questionRecuperee dans PopupPseudo.tsx), qui reste affichée telle
+    // questionRecuperee dans ConnexionCompte.tsx), qui reste affichée telle
     // qu'écrite par l'utilisateur à la création du compte.
     quelleEstTaQuestionSecrete?: string;
     // Titre de l'écran du nouveau mot de passe (voir mode
-    // 'nouveau-mot-de-passe' dans PopupPseudo.tsx).
+    // 'nouveau-mot-de-passe' dans ConnexionCompte.tsx).
     modifierMotDePasseTitre?: string;
     // Erreur si le "nouveau" mot de passe tapé est identique à l'ancien
-    // (voir handleReinitialiser dans PopupPseudo.tsx).
+    // (voir handleReinitialiser dans ConnexionCompte.tsx).
     nouveauMotDePasseIdentique?: string;
     compteErreurGenerique: string;
     afficherMotDePasseLabel: string;

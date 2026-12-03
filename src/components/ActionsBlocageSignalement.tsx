@@ -19,8 +19,8 @@ interface Props {
 }
 
 // Réutilise le modal générique de sélection de motif déjà utilisé pour le
-// signalement d'un personnage IA (voir .signaler-motifs/.update-prompt-*
-// dans base.css, partagés par UpdatePrompt/PopupPseudo/PersonnagePage) -
+// signalement d'un personnage IA (voir .signaler-motifs/.page-bas-*
+// dans base.css, partagés par PageMiseAJour/ConnexionCompte/PersonnagePage) -
 // même mécanisme visuel, mais route et motifs propres à un profil de
 // rencontre (voir /rencontre/signaler, distinct de /reports).
 const ActionsBlocageSignalement: React.FC<Props> = ({ pseudo, variante, onBloque, preuves }) => {
@@ -129,14 +129,14 @@ const ActionsBlocageSignalement: React.FC<Props> = ({ pseudo, variante, onBloque
                 // la croix et « Annuler » ferment la page avec la même descente.
                 <PageDuBas onFermer={fermerConfirmationBlocage}>
                     {(fermer) => (
-                        <div className="update-prompt-overlay">
-                            <div className="update-prompt-box profil-recommencer-confirmation">
-                                <p className="update-prompt-text">{t.confirmerBlocage ?? 'Bloquer cette personne ?'}</p>
+                        <div className="page-bas-overlay">
+                            <div className="page-bas-box profil-recommencer-confirmation">
+                                <p className="page-bas-text">{t.confirmerBlocage ?? 'Bloquer cette personne ?'}</p>
                                 {erreurBlocage && <p className="compte-erreur-texte">{erreurBlocage}</p>}
-                                <div className="update-prompt-actions">
+                                <div className="page-bas-actions">
                                     <button
                                         type="button"
-                                        className="update-prompt-btn update-prompt-btn-secondary"
+                                        className="page-bas-btn page-bas-btn-secondary"
                                         onClick={fermer}
                                         disabled={blocageEnCours}
                                     >
@@ -144,7 +144,7 @@ const ActionsBlocageSignalement: React.FC<Props> = ({ pseudo, variante, onBloque
                                     </button>
                                     <button
                                         type="button"
-                                        className="update-prompt-btn update-prompt-btn-primary"
+                                        className="page-bas-btn page-bas-btn-primary"
                                         onClick={confirmerBlocage}
                                         disabled={blocageEnCours}
                                     >
@@ -161,15 +161,15 @@ const ActionsBlocageSignalement: React.FC<Props> = ({ pseudo, variante, onBloque
                 // Page qui monte du bas (plus de popup) pour choisir le motif du signalement
                 <PageDuBas onFermer={fermerSignalement}>
                     {(fermer) => (
-                        <div className="update-prompt-overlay">
-                            <div className="update-prompt-box profil-recommencer-confirmation">
+                        <div className="page-bas-overlay">
+                            <div className="page-bas-box profil-recommencer-confirmation">
                                 {signalementEnvoye ? (
-                                    <p className="update-prompt-text">{t.rencontreSignalementEnvoye ?? 'Signalement envoyé.'}</p>
+                                    <p className="page-bas-text">{t.rencontreSignalementEnvoye ?? 'Signalement envoyé.'}</p>
                                 ) : (
                                     <>
-                                        <p className="update-prompt-text">{t.signalerPersonneTitre}</p>
+                                        <p className="page-bas-text">{t.signalerPersonneTitre}</p>
                                         {preuves && (
-                                            <p className="update-prompt-text">{(t as unknown as Record<string, string | undefined>).signalerPreuves ?? 'Les derniers messages de cette personne seront joints au signalement.'}</p>
+                                            <p className="page-bas-text">{(t as unknown as Record<string, string | undefined>).signalerPreuves ?? 'Les derniers messages de cette personne seront joints au signalement.'}</p>
                                         )}
                                         <div className="signaler-motifs">
                                             {MOTIFS_SIGNALEMENT_RENCONTRE.map((motif) => (
@@ -186,16 +186,16 @@ const ActionsBlocageSignalement: React.FC<Props> = ({ pseudo, variante, onBloque
                                         {erreur && <p className="compte-erreur-texte">{erreur}</p>}
                                     </>
                                 )}
-                                <div className="update-prompt-actions">
+                                <div className="page-bas-actions">
                                     {signalementEnvoye ? (
-                                        <button type="button" className="update-prompt-btn update-prompt-btn-primary" onClick={fermer}>
+                                        <button type="button" className="page-bas-btn page-bas-btn-primary" onClick={fermer}>
                                             {t.valider}
                                         </button>
                                     ) : (
                                         <>
                                             <button
                                                 type="button"
-                                                className="update-prompt-btn update-prompt-btn-secondary"
+                                                className="page-bas-btn page-bas-btn-secondary"
                                                 onClick={fermer}
                                                 disabled={envoiEnCours}
                                             >
@@ -203,7 +203,7 @@ const ActionsBlocageSignalement: React.FC<Props> = ({ pseudo, variante, onBloque
                                             </button>
                                             <button
                                                 type="button"
-                                                className="update-prompt-btn update-prompt-btn-primary"
+                                                className="page-bas-btn page-bas-btn-primary"
                                                 onClick={handleEnvoyerSignalement}
                                                 disabled={!motifChoisi || envoiEnCours}
                                             >

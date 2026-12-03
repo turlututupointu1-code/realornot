@@ -131,20 +131,20 @@ const ProfilConversationUtilisateurPage: React.FC = () => {
             </div>
 
             {confirmationRecommencerOuverte && (
-                <div className={`update-prompt-overlay signaler-feuille-overlay${confirmationSortie ? ' signaler-feuille-overlay-sortie' : ''}`}>
-                <div className={`update-prompt-box signaler-feuille profil-recommencer-confirmation${confirmationSortie ? ' signaler-feuille-sortie' : ''}`}>
-                        <p className="update-prompt-text">{t.confirmerRecommencer}</p>
-                        <div className="update-prompt-actions">
+                <div className={`signaler-page${confirmationSortie ? ' signaler-feuille-sortie' : ''}`}>
+                <div className="signaler-page-box">
+                        <p className="signaler-page-texte">{t.confirmerRecommencer}</p>
+                        <div className="signaler-page-actions">
                             <button
                                 type="button"
-                                className="update-prompt-btn update-prompt-btn-secondary"
+                                className="signaler-page-btn"
                                 onClick={annulerRecommencer}
                                 >
                                 {t.non}
                                 </button>
                                 <button
                                 type="button"
-                                className="update-prompt-btn update-prompt-btn-primary"
+                                className="signaler-page-btn signaler-page-btn-continuer"
                                 onClick={confirmerRecommencer}
                                 >
                                 {t.oui}

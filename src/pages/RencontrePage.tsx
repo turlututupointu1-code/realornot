@@ -91,7 +91,7 @@ const RencontrePage: React.FC = () => {
         (async () => {
             try {
                 // Le questionnaire n'est montré que juste après une création
-                // de compte (voir handleCreerCompte dans PopupPseudo.tsx) -
+                // de compte (voir handleCreerCompte dans ConnexionCompte.tsx) -
                 // un compte déjà existant (connexion normale ou mot de passe
                 // oublié) voit toujours le message de bienvenue, même s'il
                 // n'a encore aucune réponse enregistrée. Ne dépend d'aucune
@@ -203,7 +203,7 @@ const RencontrePage: React.FC = () => {
             return (
                 <input
                     type="text"
-                    className="pseudo-popup-input rencontre-precision-input"
+                    className="compte-pseudo-input rencontre-precision-input"
                     value={precisions[question.id] ?? ''}
                     onChange={(e) => setPrecisions((prev) => ({ ...prev, [question.id]: e.target.value }))}
                     placeholder={t.maVillePlaceholder ?? 'Ma ville...'}
@@ -238,7 +238,7 @@ const RencontrePage: React.FC = () => {
                     {indexAutre !== -1 && indexesChoisis.includes(indexAutre) && (
                         <input
                             type="text"
-                            className="pseudo-popup-input rencontre-precision-input"
+                            className="compte-pseudo-input rencontre-precision-input"
                             value={precisions[question.id] ?? ''}
                             onChange={(e) => setPrecisions((prev) => ({ ...prev, [question.id]: e.target.value }))}
                             placeholder={t.preciseSiTuVeux ?? 'Précise si tu veux...'}
@@ -267,7 +267,7 @@ const RencontrePage: React.FC = () => {
                 {question.indexAutre !== undefined && indexChoisi === question.indexAutre && (
                     <input
                         type="text"
-                        className="pseudo-popup-input rencontre-precision-input"
+                        className="compte-pseudo-input rencontre-precision-input"
                         value={precisions[question.id] ?? ''}
                         onChange={(e) => setPrecisions((prev) => ({ ...prev, [question.id]: e.target.value }))}
                         placeholder="Précise si tu veux..."

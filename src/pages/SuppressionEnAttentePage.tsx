@@ -52,7 +52,7 @@ export default function SuppressionEnAttentePage({ joursRestants, onAnnule }: Su
 
                 {erreur && <p className="age-gate__error">{erreur}</p>}
 
-                <div className="update-prompt-actions-images">
+                <div className="page-bas-actions-images">
                     <button
                         type="button"
                         className="create-btn create-btn-image btn-bouton-png"

@@ -5,7 +5,7 @@
    dentelle.scss/cyberpunk.scss/frosted.scss), qui a lui-même un transform : ça
    fait de ce cadre le référentiel des éléments position:fixed qu'il
    contient, au lieu du viewport entier (100vh déborderait largement du
-   cadre, voir la même remarque sur .update-prompt-overlay dans base.css). */
+   cadre, voir la même remarque sur .page-bas-overlay dans base.css). */
 .home-page {
   position: fixed;
   inset: 0;

@@ -1,4 +1,4 @@
-/* src/components/UpdatePrompt.tsx */
+/* src/components/PageMiseAJour.tsx */
 import React, { useEffect, useRef, useState } from 'react';
 import { Capacitor } from '@capacitor/core';
 import { useUiLang, PageDuBas } from '../communs';
@@ -9,7 +9,7 @@ import AppUpdate from '../plugins/appUpdate';
 // natif "AppUpdate" n'existe que là (voir android/), pas sur Electron/web.
 const EST_ANDROID = Capacitor.getPlatform() === 'android';
 
-const UpdatePrompt: React.FC = () => {
+const PageMiseAJour: React.FC = () => {
     const t = useUiLang();
     const [available, setAvailable] = useState(false);
     const [installing, setInstalling] = useState(false);
@@ -69,30 +69,30 @@ const UpdatePrompt: React.FC = () => {
     return (
         <PageDuBas onFermer={() => setAvailable(false)} sansCroix={installing}>
             {(fermer) => (
-                <div className="update-prompt-overlay">
-                    <div className="update-prompt-box profil-recommencer-confirmation">
-                        <p className="update-prompt-text">{t.miseAJourDisponible}</p>
+                <div className="page-bas-overlay">
+                    <div className="page-bas-box profil-recommencer-confirmation">
+                        <p className="page-bas-text">{t.miseAJourDisponible}</p>
                         {installing ? (
                             <>
-                                <p className="update-prompt-text">
+                                <p className="page-bas-text">
                                     {t.telechargementEnCours.replace('{percent}', String(progress))}
                                 </p>
-                                <div className="update-prompt-progress">
-                                    <div className="update-prompt-progress-fill" style={{ width: `${progress}%` }} />
+                                <div className="page-bas-progress">
+                                    <div className="page-bas-progress-fill" style={{ width: `${progress}%` }} />
                                 </div>
                             </>
                         ) : (
-                            <div className="update-prompt-actions">
+                            <div className="page-bas-actions">
                                 <button
                                     type="button"
-                                    className="update-prompt-btn update-prompt-btn-secondary"
+                                    className="page-bas-btn page-bas-btn-secondary"
                                     onClick={fermer}
                                 >
                                     {t.plusTard}
                                 </button>
                                 <button
                                     type="button"
-                                    className="update-prompt-btn update-prompt-btn-primary"
+                                    className="page-bas-btn page-bas-btn-primary"
                                     onClick={handleInstall}
                                 >
                                     {t.installerMaintenant}
@@ -106,4 +106,4 @@ const UpdatePrompt: React.FC = () => {
     );
 };
 
-export default UpdatePrompt;
+export default PageMiseAJour;

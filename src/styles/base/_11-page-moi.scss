@@ -118,13 +118,13 @@ button.moi-avatar-item.moi-avatar-item-active {
     resize: vertical;
 }
 .moi-champ::placeholder,
-.pseudo-popup-input::placeholder {
+.compte-pseudo-input::placeholder {
     color: var(--champ-placeholder-color);
     opacity: var(--champ-placeholder-opacity);
 }
 
 .moi-champ:focus,
-.pseudo-popup-input:focus {
+.compte-pseudo-input:focus {
     outline: none;
     border-color: var(--champ-focus-border-color);
     box-shadow: var(--champ-focus-shadow);

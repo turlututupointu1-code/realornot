@@ -1,4 +1,4 @@
-/* src/components/AvisApplicationPopup.tsx */
+/* src/components/PageAvis.tsx */
 import React, { useEffect, useState } from 'react';
 import { useUiLang, PageDuBas } from '../communs';
 import { envoyerAvisApplication } from '../utils/avisApplication';
@@ -36,7 +36,7 @@ const doitAfficher = (): boolean => {
     return true;
 };
 
-const AvisApplicationPopup: React.FC = () => {
+const PageAvis: React.FC = () => {
     const t = useUiLang();
     const [visible, setVisible] = useState(false);
     const [enCours, setEnCours] = useState(false);
@@ -75,15 +75,15 @@ const AvisApplicationPopup: React.FC = () => {
     return (
         <PageDuBas onFermer={() => setVisible(false)}>
             {(fermer) => (
-                <div className="update-prompt-overlay">
-                    <div className="update-prompt-box profil-recommencer-confirmation">
+                <div className="page-bas-overlay">
+                    <div className="page-bas-box profil-recommencer-confirmation">
                         {remercie ? (
                             <>
-                                <p className="update-prompt-text">{t.avisMerci ?? 'Merci pour ton avis !'}</p>
-                                <div className="update-prompt-actions">
+                                <p className="page-bas-text">{t.avisMerci ?? 'Merci pour ton avis !'}</p>
+                                <div className="page-bas-actions">
                                     <button
                                         type="button"
-                                        className="update-prompt-btn update-prompt-btn-primary"
+                                        className="page-bas-btn page-bas-btn-primary"
                                         onClick={fermer}
                                     >
                                         {t.valider}
@@ -92,7 +92,7 @@ const AvisApplicationPopup: React.FC = () => {
                             </>
                         ) : (
                             <>
-                                <p className="update-prompt-text">
+                                <p className="page-bas-text">
                                     {t.avisApplicationTitre ?? "Que penses-tu de l'application ?"}
                                 </p>
                                 <div className="avis-etoiles">
@@ -109,10 +109,10 @@ const AvisApplicationPopup: React.FC = () => {
                                         </button>
                                     ))}
                                 </div>
-                                <div className="update-prompt-actions">
+                                <div className="page-bas-actions">
                                     <button
                                         type="button"
-                                        className="update-prompt-btn update-prompt-btn-secondary"
+                                        className="page-bas-btn page-bas-btn-secondary"
                                         onClick={fermer}
                                     >
                                         {t.plusTard}
@@ -127,4 +127,4 @@ const AvisApplicationPopup: React.FC = () => {
     );
 };
 
-export default AvisApplicationPopup;
+export default PageAvis;

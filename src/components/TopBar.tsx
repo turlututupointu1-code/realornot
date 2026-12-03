@@ -14,7 +14,7 @@ import { chargerCompteursVus } from '../utils/adminVus';
 import { changerMotDePasse, effacerCompte, supprimerCompte } from '../utils/compte';
 import { useUnSeulOuvert } from '../utils/useUnSeulOuvert';
 import { oublierMotDePasseConfirme } from '../pages/useModeReelAcces';
-import { ChampMotDePasse } from './PopupPseudo';
+import { ChampMotDePasse } from './ConnexionCompte';
 import { chargerProfilVous } from '../utils/vousProfil';
 import { chargerPseudo } from '../utils/pseudo';
 import {
@@ -115,7 +115,7 @@ const TopBar: React.FC<TopBarProps> = ({ searchTerm, onSearchChange, sansRecherc
     const t = useUiLang();
     const categories = t.categories;
     // {min}/{max} remplacés dans le texte traduit (même principe que
-    // {pseudo} dans salutationsRetour, voir PopupPseudo.tsx).
+    // {pseudo} dans salutationsRetour, voir ConnexionCompte.tsx).
     const compatibleDe = (min: number, max: number) => (t.compatibleDeTexte ?? 'Compatible de {min} à {max}%')
         .replace('{min}', String(min)).replace('{max}', String(max));
     const { theme, setTheme, lang, setLang } = useTheme();
@@ -671,18 +671,18 @@ const TopBar: React.FC<TopBarProps> = ({ searchTerm, onSearchChange, sansRecherc
             {contactOuvert && (
                 // Page plein écran qui monte du bas (plus de popup) ; boutons annuler / continuer
                 <div className={classePage}>
-                <div className="update-prompt-overlay">
-                    <div className="update-prompt-box profil-recommencer-confirmation">
+                <div className="page-bas-overlay">
+                    <div className="page-bas-box profil-recommencer-confirmation">
                         {contactEnvoye ? (
-                            <p className="update-prompt-text">{t.contacterAdminEnvoye ?? 'Message envoyé.'}</p>
+                            <p className="page-bas-text">{t.contacterAdminEnvoye ?? 'Message envoyé.'}</p>
                         ) : (
                             <>
-                                <p className="update-prompt-text">{t.contacterAdminTitre ?? "Contacter l'administrateur"}</p>
+                                <p className="page-bas-text">{t.contacterAdminTitre ?? "Contacter l'administrateur"}</p>
                                 {/* Mode IA : adresse e-mail pour que l'administrateur puisse répondre */}
                                 {!estModeReel && (
                                     <input
                                         type="email"
-                                        className="pseudo-popup-input"
+                                        className="compte-pseudo-input"
                                         placeholder={t.contacterAdminEmailPlaceholder ?? 'Ton adresse e-mail (pour te répondre)'}
                                         value={emailContact}
                                         onChange={(e) => setEmailContact(e.target.value)}
@@ -692,7 +692,7 @@ const TopBar: React.FC<TopBarProps> = ({ searchTerm, onSearchChange, sansRecherc
                                     />
                                 )}
                                 <textarea
-                                    className="pseudo-popup-input signaler-commentaire"
+                                    className="compte-pseudo-input signaler-commentaire"
                                     placeholder={t.contacterAdminPlaceholder ?? 'Ton message...'}
                                     value={messageContact}
                                     onChange={(e) => setMessageContact(e.target.value)}
@@ -702,16 +702,16 @@ const TopBar: React.FC<TopBarProps> = ({ searchTerm, onSearchChange, sansRecherc
                                 {contactErreur && <p className="compte-erreur-texte">{contactErreur}</p>}
                             </>
                         )}
-                        <div className="update-prompt-actions">
+                        <div className="page-bas-actions">
                             {contactEnvoye ? (
-                                <button type="button" className="update-prompt-btn update-prompt-btn-primary" onClick={() => fermerAvecAnimation(fermerContact)}>
+                                <button type="button" className="page-bas-btn page-bas-btn-primary" onClick={() => fermerAvecAnimation(fermerContact)}>
                                     {t.valider}
                                 </button>
                             ) : (
                                 <>
                                     <button
                                         type="button"
-                                        className="update-prompt-btn update-prompt-btn-secondary"
+                                        className="page-bas-btn page-bas-btn-secondary"
                                         onClick={() => fermerAvecAnimation(fermerContact)}
                                         disabled={contactEnvoiEnCours}
                                     >
@@ -719,7 +719,7 @@ const TopBar: React.FC<TopBarProps> = ({ searchTerm, onSearchChange, sansRecherc
                                     </button>
                                     <button
                                         type="button"
-                                        className="update-prompt-btn update-prompt-btn-primary"
+                                        className="page-bas-btn page-bas-btn-primary"
                                         onClick={envoyerContact}
                                         disabled={!messageContact.trim() || (!estModeReel && !emailValide(emailContact.trim())) || contactEnvoiEnCours}
                                     >
@@ -736,14 +736,14 @@ const TopBar: React.FC<TopBarProps> = ({ searchTerm, onSearchChange, sansRecherc
             {motDePasseOuvert && (
                 // Page plein écran qui monte du bas (plus de popup) ; mêmes styles que la page « mode réel »
                 <div className={classePage}>
-                <div className="update-prompt-overlay">
-                <div className="update-prompt-box profil-recommencer-confirmation">
+                <div className="page-bas-overlay">
+                <div className="page-bas-box profil-recommencer-confirmation">
                 {motDePasseChangeSucces ? (
-                            <p className="update-prompt-text">{t.motDePasseChangeConfirme ?? 'Mot de passe changé.'}</p>
+                            <p className="page-bas-text">{t.motDePasseChangeConfirme ?? 'Mot de passe changé.'}</p>
                         ) : (
                             <>
-                                <p className="update-prompt-text">{t.changerMotDePasseTitre ?? 'Changer mon mot de passe'}</p>
-                                <div className="pseudo-popup-halo-masque">
+                                <p className="page-bas-text">{t.changerMotDePasseTitre ?? 'Changer mon mot de passe'}</p>
+                                <div className="compte-pseudo-halo-masque">
                                     <ChampMotDePasse
                                         placeholder={t.ancienMotDePassePlaceholder ?? 'Mot de passe actuel'}
                                         value={ancienMotDePasse}
@@ -753,7 +753,7 @@ const TopBar: React.FC<TopBarProps> = ({ searchTerm, onSearchChange, sansRecherc
                                         masquerLabel={t.masquerMotDePasseLabel}
                                     />
                                 </div>
-                                <div className="pseudo-popup-halo-masque">
+                                <div className="compte-pseudo-halo-masque">
                                     <ChampMotDePasse
                                         placeholder={t.nouveauMotDePassePlaceholder}
                                         value={nouveauMotDePasse}
@@ -763,7 +763,7 @@ const TopBar: React.FC<TopBarProps> = ({ searchTerm, onSearchChange, sansRecherc
                                         masquerLabel={t.masquerMotDePasseLabel}
                                     />
                                 </div>
-                                <div className="pseudo-popup-halo-masque">
+                                <div className="compte-pseudo-halo-masque">
                                     <ChampMotDePasse
                                         placeholder={t.confirmerMotDePassePlaceholder}
                                         value={confirmerMotDePasse}
@@ -781,16 +781,16 @@ const TopBar: React.FC<TopBarProps> = ({ searchTerm, onSearchChange, sansRecherc
                                 {motDePasseErreur && <p className="compte-erreur-texte">{motDePasseErreur}</p>}
                             </>
                         )}
-                        <div className="update-prompt-actions">
+                        <div className="page-bas-actions">
                         {motDePasseChangeSucces ? (
-                            <button type="button" className="update-prompt-btn update-prompt-btn-primary" onClick={() => fermerAvecAnimation(fermerMotDePasse)}>
+                            <button type="button" className="page-bas-btn page-bas-btn-primary" onClick={() => fermerAvecAnimation(fermerMotDePasse)}>
                             {t.valider}
                             </button>
                         ) : (
                             <>
                             <button
                             type="button"
-                            className="update-prompt-btn update-prompt-btn-secondary"
+                            className="page-bas-btn page-bas-btn-secondary"
                             onClick={() => fermerAvecAnimation(fermerMotDePasse)}
                             disabled={motDePasseEnvoiEnCours}
                             >
@@ -798,7 +798,7 @@ const TopBar: React.FC<TopBarProps> = ({ searchTerm, onSearchChange, sansRecherc
                             </button>
                             <button
                             type="button"
-                            className="update-prompt-btn update-prompt-btn-primary"
+                            className="page-bas-btn page-bas-btn-primary"
                             onClick={envoyerChangementMotDePasse}
                                         disabled={
                                             !ancienMotDePasse
@@ -820,19 +820,19 @@ const TopBar: React.FC<TopBarProps> = ({ searchTerm, onSearchChange, sansRecherc
             {supprimerCompteOuvert && (
                 // Page plein écran qui monte du bas (plus de popup) ; boutons annuler / continuer
                 <div className={classePage}>
-                <div className="update-prompt-overlay">
-                <div className="update-prompt-box profil-recommencer-confirmation">
+                <div className="page-bas-overlay">
+                <div className="page-bas-box profil-recommencer-confirmation">
                 {suppressionConfirmee ? (
-                            <p className="update-prompt-text">
+                            <p className="page-bas-text">
                                 {t.supprimerCompteDemandeConfirmee ?? 'Compte supprimé. Tu as 30 jours pour changer d\'avis en te reconnectant.'}
                             </p>
                         ) : (
                             <>
-                                <p className="update-prompt-text">{t.supprimerCompteTitre ?? 'Supprimer mon compte'}</p>
-                                <p className="update-prompt-text">
+                                <p className="page-bas-text">{t.supprimerCompteTitre ?? 'Supprimer mon compte'}</p>
+                                <p className="page-bas-text">
                                     {t.supprimerCompteTexte ?? 'Cette action est irréversible : ton profil, tes photos et tes messages seront définitivement effacés après un délai de 30 jours. Saisis ton mot de passe pour confirmer.'}
                                 </p>
-                                <div className="pseudo-popup-halo-masque">
+                                <div className="compte-pseudo-halo-masque">
                                     <ChampMotDePasse
                                         placeholder={t.motDePassePlaceholder}
                                         value={motDePasseSuppression}
@@ -846,19 +846,19 @@ const TopBar: React.FC<TopBarProps> = ({ searchTerm, onSearchChange, sansRecherc
                             </>
                         )}
                         {suppressionConfirmee ? (
-                            <div className="update-prompt-actions">
-                                <button type="button" className="update-prompt-btn update-prompt-btn-primary" onClick={handleCompteSupprimeValide}>
+                            <div className="page-bas-actions">
+                                <button type="button" className="page-bas-btn page-bas-btn-primary" onClick={handleCompteSupprimeValide}>
                                     {t.valider}
                                 </button>
                             </div>
                         ) : (
-                            <div className="update-prompt-actions">
-                            <button type="button" className="update-prompt-btn update-prompt-btn-secondary" onClick={() => fermerAvecAnimation(fermerSuppressionCompte)} disabled={suppressionEnvoiEnCours}>
+                            <div className="page-bas-actions">
+                            <button type="button" className="page-bas-btn page-bas-btn-secondary" onClick={() => fermerAvecAnimation(fermerSuppressionCompte)} disabled={suppressionEnvoiEnCours}>
                             {t.annuler}
                             </button>
                             <button
                             type="button"
-                            className="update-prompt-btn update-prompt-btn-primary"
+                            className="page-bas-btn page-bas-btn-primary"
                             onClick={envoyerSuppressionCompte}
                             disabled={!motDePasseSuppression || suppressionEnvoiEnCours}
                             >

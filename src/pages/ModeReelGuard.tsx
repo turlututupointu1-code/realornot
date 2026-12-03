@@ -1,7 +1,7 @@
 /* src/pages/ModeReelGuard.tsx */
 import React, { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import PopupPseudo from '../components/PopupPseudo';
+import ConnexionCompte from '../components/ConnexionCompte';
 import PageDuBas from '../components/PageDuBas';
 import DateNaissanceGate from '../homepage/DateNaissanceGate';
 import SuppressionEnAttentePage from './SuppressionEnAttentePage';
@@ -20,7 +20,7 @@ import {
 // depuis le côté IA, ou lien profond) ou via le bouton "Personne réelle" de
 // l'accueil (voir AccueilChoixPage, qui se contente de connecter/créer le
 // compte puis de naviguer ici). Étapes : d'abord le compte pseudo/mot de
-// passe - redemandé systématiquement (voir PopupPseudo forcerReconnexion)
+// passe - redemandé systématiquement (voir ConnexionCompte forcerReconnexion)
 // tant qu'il ne l'a pas déjà été durant cette session (voir
 // motDePasseDejaConfirme), sans pré-remplissage ni salutation, même si un
 // compte est déjà connu sur ce téléphone - puis prénom et date de naissance
@@ -76,8 +76,8 @@ const ModeReelGuard: React.FC<{ children: React.ReactNode }> = ({ children }) =>
             // Même page de connexion que dans AccueilChoixPage (voir PageDuBas) ;
             // la croix ferme la page et ramène à la page recherche (mode IA)
             <PageDuBas onFermer={() => navigate('/mode-ia')}>
-            <div className="pseudo-popup-accueil">
-                <PopupPseudo
+            <div className="compte-pseudo-accueil">
+                <ConnexionCompte
                     modeInitial="connecter"
                     forcerReconnexion
                     onConnecte={async () => {
@@ -118,7 +118,7 @@ const ModeReelGuard: React.FC<{ children: React.ReactNode }> = ({ children }) =>
     }
 
     if (verifie === null) {
-        return <div className="pseudo-popup-accueil" />;
+        return <div className="compte-pseudo-accueil" />;
     }
 
     if (!verifie) {

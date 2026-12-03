@@ -62,7 +62,7 @@ export const recupererQuestionSecrete = async (pseudo: string): Promise<string> 
 
 // Vérifie la réponse à la question secrète et renvoie le mot de passe actuel
 // en clair (affiché sur l'écran suivant - voir mode 'nouveau-mot-de-passe'
-// dans PopupPseudo.tsx) plutôt que de forcer un nouveau mot de passe sans
+// dans ConnexionCompte.tsx) plutôt que de forcer un nouveau mot de passe sans
 // jamais confirmer que la réponse était la bonne.
 export const verifierReponseSecrete = async (pseudo: string, reponse: string): Promise<string> => {
     const data = await appelCompte<{ motDePasse: string }>('/mot-de-passe-oublie/verifier', { pseudo, reponse });

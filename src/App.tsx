@@ -17,9 +17,9 @@ import './styles/coque.scss';
 import.meta.glob(['./styles/*.scss', '!./styles/{base,admin,coque}.scss'], { eager: true });
 import ModeReelGuard from './pages/ModeReelGuard';
 import TopBar from './components/TopBar';
-import UpdatePrompt from './components/UpdatePrompt';
-import AvisApplicationPopup from './components/AvisApplicationPopup';
-import PopupPseudo from './components/PopupPseudo';
+import PageMiseAJour from './components/PageMiseAJour';
+import PageAvis from './components/PageAvis';
+import ConnexionCompte from './components/ConnexionCompte';
 import { getScrollTop, setScrollTop, addScrollListener } from './utils/scrollElement';
 import { ThemeProvider } from './context/ThemeContext';
 import { useTheme } from './context/theme';
@@ -156,9 +156,9 @@ const AppContent: React.FC = () => {
                 </RouterDom.Routes>
                 </Suspense>
             </main>
-            <UpdatePrompt />
-            <AvisApplicationPopup />
-            {estModeIA && EXIGER_COMPTE && <PopupPseudo />}
+            <PageMiseAJour />
+            <PageAvis />
+            {estModeIA && EXIGER_COMPTE && <ConnexionCompte />}
         </div>
     );
 };

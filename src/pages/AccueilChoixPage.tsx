@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import '../homepage/HomePage.css';
 import homeImage from '../homepage/homepage_with_logo.webp';
-import PopupPseudo from '../components/PopupPseudo';
+import ConnexionCompte from '../components/ConnexionCompte';
 import PageDuBas from '../components/PageDuBas';
 import { marquerMotDePasseConfirme, motDePasseDejaConfirme } from './useModeReelAcces';
 
@@ -51,8 +51,8 @@ export default function AccueilChoixPage() {
                 // Même page de connexion que dans ModeReelGuard (voir PageDuBas) ;
                 // la croix revient à l'accueil sans rien remplir
                 <PageDuBas onFermer={() => setCompteOuvert(false)}>
-                <div className="pseudo-popup-accueil">
-                <PopupPseudo
+                <div className="compte-pseudo-accueil">
+                <ConnexionCompte
                 modeInitial="connecter"
                 forcerReconnexion
                     onConnecte={() => {

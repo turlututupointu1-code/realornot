@@ -256,14 +256,14 @@ const RencontreConversationPage: React.FC = () => {
                 {aSupprimer && (
                     <PageDuBas onFermer={() => setASupprimer(null)}>
                         {(fermer) => (
-                            <div className="update-prompt-overlay">
-                                <div className="update-prompt-box profil-recommencer-confirmation">
-                                    <p className="update-prompt-text">{(t as unknown as Record<string, string | undefined>).confirmerSupprimerMail ?? 'Supprimer ce mail ?'}</p>
-                                    <div className="update-prompt-actions">
-                                        <button type="button" className="update-prompt-btn update-prompt-btn-secondary" onClick={fermer}>
+                            <div className="page-bas-overlay">
+                                <div className="page-bas-box profil-recommencer-confirmation">
+                                    <p className="page-bas-text">{(t as unknown as Record<string, string | undefined>).confirmerSupprimerMail ?? 'Supprimer ce mail ?'}</p>
+                                    <div className="page-bas-actions">
+                                        <button type="button" className="page-bas-btn page-bas-btn-secondary" onClick={fermer}>
                                             {t.annuler}
                                         </button>
-                                        <button type="button" className="update-prompt-btn update-prompt-btn-primary" onClick={confirmerSuppression}>
+                                        <button type="button" className="page-bas-btn page-bas-btn-primary" onClick={confirmerSuppression}>
                                             {(t as unknown as Record<string, string | undefined>).supprimerMailBtn ?? 'Supprimer'}
                                         </button>
                                     </div>

@@ -1,7 +1,8 @@
-/* src/components/PopupPseudo.tsx */
+/* src/components/ConnexionCompte.tsx */
 import React, { useEffect, useState } from 'react';
 import * as RouterDom from 'react-router-dom';
 import { useUiLang } from '../context/theme';
+import PageDuBas from './PageDuBas';
 import { chargerPseudo } from '../utils/pseudo';
 import {
     chargerToken,
@@ -45,7 +46,7 @@ export const ChampMotDePasse: React.FC<ChampMotDePasseProps> = ({
         <div className="compte-mot-de-passe-wrapper">
             <input
                 type={visible ? 'text' : 'password'}
-                className="pseudo-popup-input compte-mot-de-passe-input"
+                className="compte-pseudo-input compte-mot-de-passe-input"
                 placeholder={placeholder}
                 value={value}
                 onChange={(e) => onChange(e.target.value)}
@@ -69,7 +70,7 @@ export const ChampMotDePasse: React.FC<ChampMotDePasseProps> = ({
     );
 };
 
-interface PopupPseudoProps {
+interface ConnexionCompteProps {
     // Par défaut (mode IA), la connexion réussie ramène à l'accueil. Le mode
     // réel n'a pas d'accueil propre à ce popup : il fournit ce callback pour
     // simplement signaler qu'un compte est prêt et laisser ModeReelGuard
@@ -87,7 +88,7 @@ interface PopupPseudoProps {
     forcerReconnexion?: boolean;
 }
 
-const PopupPseudo: React.FC<PopupPseudoProps> = ({ onConnecte, modeInitial, forcerReconnexion }) => {
+const ConnexionCompte: React.FC<ConnexionCompteProps> = ({ onConnecte, modeInitial, forcerReconnexion }) => {
     const t = useUiLang();
     const navigate = RouterDom.useNavigate();
     const [token, setToken] = useState<string | null>(() => chargerToken());
@@ -247,13 +248,13 @@ const PopupPseudo: React.FC<PopupPseudoProps> = ({ onConnecte, modeInitial, forc
     if (token === null || forcerReconnexion) {
         if (mode === 'creer') {
             return (
-                <div className="update-prompt-overlay">
-                    <div className="update-prompt-box">
-                        <p className="update-prompt-text">{t.pseudoTitre}</p>
-                        <div className="pseudo-popup-halo-masque">
+                <div className="page-bas-overlay">
+                    <div className="page-bas-box">
+                        <p className="page-bas-text">{t.pseudoTitre}</p>
+                        <div className="compte-pseudo-halo-masque">
                             <input
                                 type="text"
-                                className="pseudo-popup-input"
+                                className="compte-pseudo-input"
                                 placeholder={t.pseudoPlaceholder}
                                 value={pseudoSaisie}
                                 onChange={(e) => setPseudoSaisie(e.target.value)}
@@ -265,7 +266,7 @@ const PopupPseudo: React.FC<PopupPseudoProps> = ({ onConnecte, modeInitial, forc
                                 autoComplete="off"
                             />
                         </div>
-                        <div className="pseudo-popup-halo-masque">
+                        <div className="compte-pseudo-halo-masque">
                             <ChampMotDePasse
                                 placeholder={t.motDePassePlaceholder}
                                 value={motDePasseSaisie}
@@ -275,7 +276,7 @@ const PopupPseudo: React.FC<PopupPseudoProps> = ({ onConnecte, modeInitial, forc
                                 masquerLabel={t.masquerMotDePasseLabel}
                             />
                         </div>
-                        <div className="pseudo-popup-halo-masque">
+                        <div className="compte-pseudo-halo-masque">
                             <ChampMotDePasse
                                 placeholder={t.confirmerMotDePassePlaceholder}
                                 value={confirmerSaisie}
@@ -291,19 +292,19 @@ const PopupPseudo: React.FC<PopupPseudoProps> = ({ onConnecte, modeInitial, forc
                             </p>
                         )}
                         <div className="compte-question-exemple">{t.questionSecreteExemple}</div>
-                        <div className="pseudo-popup-halo-masque">
+                        <div className="compte-pseudo-halo-masque">
                             <input
                                 type="text"
-                                className="pseudo-popup-input"
+                                className="compte-pseudo-input"
                                 placeholder={t.questionSecretePlaceholder}
                                 value={questionSaisie}
                                 onChange={(e) => setQuestionSaisie(e.target.value)}
                             />
                         </div>
-                        <div className="pseudo-popup-halo-masque">
+                        <div className="compte-pseudo-halo-masque">
                             <input
                                 type="text"
-                                className="pseudo-popup-input"
+                                className="compte-pseudo-input"
                                 placeholder={t.reponseSecretePlaceholder}
                                 value={reponseSaisie}
                                 onChange={(e) => setReponseSaisie(e.target.value)}
@@ -311,10 +312,10 @@ const PopupPseudo: React.FC<PopupPseudoProps> = ({ onConnecte, modeInitial, forc
                             />
                         </div>
                         {erreur && <p className="compte-erreur-texte">{erreur}</p>}
-                        <div className="update-prompt-actions">
+                        <div className="page-bas-actions">
                             <button
                                 type="button"
-                                className="update-prompt-btn update-prompt-btn-primary"
+                                className="page-bas-btn page-bas-btn-primary"
                                 onClick={handleCreerCompte}
                                 disabled={chargement || !pseudoSaisie.trim() || motDePasseSaisie.length < 6
                                     || motDePasseSaisie !== confirmerSaisie || !questionSaisie.trim() || !reponseSaisie.trim()}
@@ -332,13 +333,13 @@ const PopupPseudo: React.FC<PopupPseudoProps> = ({ onConnecte, modeInitial, forc
 
         if (mode === 'connecter') {
             return (
-                <div className="update-prompt-overlay">
-                    <div className="update-prompt-box">
-                        <p className="update-prompt-text">{t.connexionTitre}</p>
-                        <div className="pseudo-popup-halo-masque">
+                <div className="page-bas-overlay">
+                    <div className="page-bas-box">
+                        <p className="page-bas-text">{t.connexionTitre}</p>
+                        <div className="compte-pseudo-halo-masque">
                             <input
                                 type="text"
-                                className="pseudo-popup-input"
+                                className="compte-pseudo-input"
                                 placeholder={t.pseudoPlaceholder}
                                 value={pseudoSaisie}
                                 onChange={(e) => setPseudoSaisie(e.target.value)}
@@ -350,7 +351,7 @@ const PopupPseudo: React.FC<PopupPseudoProps> = ({ onConnecte, modeInitial, forc
                                 autoComplete="off"
                             />
                         </div>
-                        <div className="pseudo-popup-halo-masque">
+                        <div className="compte-pseudo-halo-masque">
                             <ChampMotDePasse
                                 placeholder={t.motDePassePlaceholder}
                                 value={motDePasseSaisie}
@@ -362,10 +363,10 @@ const PopupPseudo: React.FC<PopupPseudoProps> = ({ onConnecte, modeInitial, forc
                             />
                         </div>
                         {erreur && <p className="compte-erreur-texte">{erreur}</p>}
-                        <div className="update-prompt-actions">
+                        <div className="page-bas-actions">
                             <button
                                 type="button"
-                                className="update-prompt-btn update-prompt-btn-primary"
+                                className="page-bas-btn page-bas-btn-primary"
                                 onClick={handleConnecter}
                                 disabled={chargement || !pseudoSaisie.trim() || !motDePasseSaisie}
                             >
@@ -389,13 +390,13 @@ const PopupPseudo: React.FC<PopupPseudoProps> = ({ onConnecte, modeInitial, forc
 
         if (mode === 'question') {
             return (
-                <div className="update-prompt-overlay">
-                    <div className="update-prompt-box">
-                        <p className="update-prompt-text">{t.motDePasseOublieTitre}</p>
-                        <div className="pseudo-popup-halo-masque">
+                <div className="page-bas-overlay">
+                    <div className="page-bas-box">
+                        <p className="page-bas-text">{t.motDePasseOublieTitre}</p>
+                        <div className="compte-pseudo-halo-masque">
                             <input
                                 type="text"
-                                className="pseudo-popup-input"
+                                className="compte-pseudo-input"
                                 placeholder={t.pseudoPlaceholder}
                                 value={pseudoOublie}
                                 onChange={(e) => setPseudoOublie(e.target.value)}
@@ -409,10 +410,10 @@ const PopupPseudo: React.FC<PopupPseudoProps> = ({ onConnecte, modeInitial, forc
                             />
                         </div>
                         {erreur && <p className="compte-erreur-texte">{erreur}</p>}
-                        <div className="update-prompt-actions">
+                        <div className="page-bas-actions">
                             <button
                                 type="button"
-                                className="update-prompt-btn update-prompt-btn-primary"
+                                className="page-bas-btn page-bas-btn-primary"
                                 onClick={handleDemanderQuestion}
                                 disabled={chargement || !pseudoOublie.trim()}
                             >
@@ -429,22 +430,22 @@ const PopupPseudo: React.FC<PopupPseudoProps> = ({ onConnecte, modeInitial, forc
 
         if (mode === 'reinitialiser') {
             return (
-                <div className="update-prompt-overlay">
-                    <div className="update-prompt-box">
-                        <p className="update-prompt-text">{t.quelleEstTaQuestionSecrete ?? 'Ta question secrète'}</p>
-                        <div className="pseudo-popup-halo-masque">
+                <div className="page-bas-overlay">
+                    <div className="page-bas-box">
+                        <p className="page-bas-text">{t.quelleEstTaQuestionSecrete ?? 'Ta question secrète'}</p>
+                        <div className="compte-pseudo-halo-masque">
                             <input
                                 type="text"
-                                className="pseudo-popup-input"
+                                className="compte-pseudo-input"
                                 value={questionReinitSaisie}
                                 onChange={(e) => setQuestionReinitSaisie(e.target.value)}
                             />
                         </div>
-                        <p className="update-prompt-text">{t.reponseSecretePlaceholder}</p>
-                        <div className="pseudo-popup-halo-masque">
+                        <p className="page-bas-text">{t.reponseSecretePlaceholder}</p>
+                        <div className="compte-pseudo-halo-masque">
                             <input
                                 type="text"
-                                className="pseudo-popup-input"
+                                className="compte-pseudo-input"
                                 value={reponseReinitSaisie}
                                 onChange={(e) => setReponseReinitSaisie(e.target.value)}
                                 onKeyDown={surEntree(handleConfirmerReponse)}
@@ -452,10 +453,10 @@ const PopupPseudo: React.FC<PopupPseudoProps> = ({ onConnecte, modeInitial, forc
                             />
                         </div>
                         {erreur && <p className="compte-erreur-texte">{erreur}</p>}
-                        <div className="update-prompt-actions">
+                        <div className="page-bas-actions">
                             <button
                                 type="button"
-                                className="update-prompt-btn update-prompt-btn-primary"
+                                className="page-bas-btn page-bas-btn-primary"
                                 onClick={handleConfirmerReponse}
                                 disabled={chargement || !reponseReinitSaisie.trim()}
                             >
@@ -471,18 +472,18 @@ const PopupPseudo: React.FC<PopupPseudoProps> = ({ onConnecte, modeInitial, forc
         }
 
         return (
-            <div className="update-prompt-overlay">
-                <div className="update-prompt-box">
-                    <p className="update-prompt-text">{t.modifierMotDePasseTitre ?? 'Modifier votre mot de passe'}</p>
-                    <div className="pseudo-popup-halo-masque">
+            <div className="page-bas-overlay">
+                <div className="page-bas-box">
+                    <p className="page-bas-text">{t.modifierMotDePasseTitre ?? 'Modifier votre mot de passe'}</p>
+                    <div className="compte-pseudo-halo-masque">
                         <input
                             type="text"
-                            className="pseudo-popup-input"
+                            className="compte-pseudo-input"
                             value={motDePasseSaisie}
                             readOnly
                         />
                     </div>
-                    <div className="pseudo-popup-halo-masque">
+                    <div className="compte-pseudo-halo-masque">
                         <ChampMotDePasse
                             placeholder={t.nouveauMotDePassePlaceholder}
                             value={confirmerSaisie}
@@ -495,10 +496,10 @@ const PopupPseudo: React.FC<PopupPseudoProps> = ({ onConnecte, modeInitial, forc
                         />
                     </div>
                     {erreur && <p className="compte-erreur-texte">{erreur}</p>}
-                    <div className="update-prompt-actions">
+                    <div className="page-bas-actions">
                         <button
                             type="button"
-                            className="update-prompt-btn update-prompt-btn-primary"
+                            className="page-bas-btn page-bas-btn-primary"
                             onClick={handleReinitialiser}
                             disabled={chargement || confirmerSaisie.length < 6}
                         >
@@ -522,9 +523,10 @@ const PopupPseudo: React.FC<PopupPseudoProps> = ({ onConnecte, modeInitial, forc
     const apresSubstantielle = /\p{L}/u.test(apres);
 
     return (
-        <div className="update-prompt-overlay pseudo-salutation-overlay">
-            <div className="update-prompt-box">
-                <p className="update-prompt-text">
+        <PageDuBas onFermer={() => setSalutationVisible(false)}>
+        <div className="page-bas-overlay pseudo-salutation-overlay">
+            <div className="page-bas-box">
+                <p className="page-bas-text">
                     {salutationParties?.avant}
                     <br />
                     <strong>{pseudoActuel}</strong>
@@ -533,7 +535,8 @@ const PopupPseudo: React.FC<PopupPseudoProps> = ({ onConnecte, modeInitial, forc
                 </p>
             </div>
         </div>
+        </PageDuBas>
     );
 };
 
-export default PopupPseudo;
+export default ConnexionCompte;

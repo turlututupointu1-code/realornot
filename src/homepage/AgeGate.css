@@ -22,7 +22,7 @@
   max-width: 340px;
   /* Couleur moyenne extraite de homepage_with_logo.png (le fond de l'accueil) -
      même palette que le popup pseudo/mot de passe de l'étape précédente
-     (voir .pseudo-popup-accueil dans base.css). */
+     (voir .compte-pseudo-accueil dans base.css). */
   background: #9c7758;
   border: 3px solid var(--onboarding-border);
   border-radius: 16px;

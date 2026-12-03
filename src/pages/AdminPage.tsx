@@ -15,7 +15,7 @@ import {
 import type { UserCreation } from '../utils/userCreations';
 import { obtenirReleases, type Releases, type Plateforme } from '../utils/releases';
 import { chargerCompteursVus, enregistrerCompteursVus, type CompteursVus } from '../utils/adminVus';
-import { ChampMotDePasse } from '../components/PopupPseudo';
+import { ChampMotDePasse } from '../components/ConnexionCompte';
 import PageDuBas from '../components/PageDuBas';
 import '../styles/admin.scss';
 
@@ -145,14 +145,14 @@ const ConfirmationSuppression: React.FC<{
     // Page qui monte du bas (plus de popup) : la croix et « Annuler » ferment la page avec la même descente
     <PageDuBas onFermer={onAnnuler}>
     {(fermer) => (
-        <div className="update-prompt-overlay">
-        <div className="update-prompt-box profil-recommencer-confirmation">
-        <p className="update-prompt-text">{message}</p>
-        <div className="update-prompt-actions">
-        <button type="button" className="update-prompt-btn update-prompt-btn-secondary" onClick={fermer}>
+        <div className="page-bas-overlay">
+        <div className="page-bas-box profil-recommencer-confirmation">
+        <p className="page-bas-text">{message}</p>
+        <div className="page-bas-actions">
+        <button type="button" className="page-bas-btn page-bas-btn-secondary" onClick={fermer}>
         Annuler
         </button>
-        <button type="button" className="update-prompt-btn update-prompt-btn-primary" onClick={onConfirmer}>
+        <button type="button" className="page-bas-btn page-bas-btn-primary" onClick={onConfirmer}>
         Supprimer
         </button>
         </div>
@@ -581,7 +581,7 @@ const SectionVersions: React.FC = () => {
                                     <div key={r.version} className="admin-ligne admin-ligne-colonne">
                                         <div><strong>{r.version}</strong> — {r.date} — {r.filename}</div>
                                         <textarea
-                                            className="pseudo-popup-input signaler-commentaire"
+                                            className="compte-pseudo-input signaler-commentaire"
                                             rows={2}
                                             placeholder="Notes de mise à jour..."
                                             value={changelogEdite[cleEdition] ?? r.changelog}
@@ -1053,7 +1053,7 @@ const AdminPage: React.FC = () => {
                                 <div key={cle} style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
                                     <label>{label}</label>
                                     <textarea
-                                        className="pseudo-popup-input signaler-commentaire"
+                                        className="compte-pseudo-input signaler-commentaire"
                                         style={{ width: '100%', minHeight: cle === 'base' ? '15vh' : '30vh' }}
                                         value={anatomieTextes[cle]}
                                         onChange={(e) => setAnatomieTextes((prev) => ({ ...prev, [cle]: e.target.value }))}
@@ -1091,7 +1091,7 @@ const AdminPage: React.FC = () => {
                     ) : (
                         <div style={{ width: '100%', maxWidth: 700, display: 'flex', flexDirection: 'column', gap: 10 }}>
                             <textarea
-                                className="pseudo-popup-input signaler-commentaire"
+                                className="compte-pseudo-input signaler-commentaire"
                                 style={{ width: '100%', minHeight: '50vh' }}
                                 value={meublesTexte}
                                 onChange={(e) => setMeublesTexte(e.target.value)}

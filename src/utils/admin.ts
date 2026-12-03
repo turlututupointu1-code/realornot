@@ -175,7 +175,7 @@ export interface SignalementRencontre {
 export const obtenirSignalementsRencontre = (): Promise<SignalementRencontre[]> =>
     appelAdmin('/rencontre/signalements');
 
-// Avis (1 à 5 étoiles) laissés via AvisApplicationPopup.tsx (voir
+// Avis (1 à 5 étoiles) laissés via PageAvis.tsx (voir
 // src/utils/avisApplication.ts pour l'envoi côté utilisateur).
 export interface AvisApplication {
     deviceId: string;

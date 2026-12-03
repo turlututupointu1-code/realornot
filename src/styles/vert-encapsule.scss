@@ -43,8 +43,8 @@ $dossier: 'vert-encapsule';
     --details-textarea-placeholder-opacity: 0.6; // opacité de ce texte indicatif
 
     // ---- Popups ----
-    --update-prompt-bg: #9c7758; // fond des popups (signalement, mise à jour...)
-    --update-prompt-border-color: var(--box-border); // bordure des popups (repris de base.scss)
+    --page-bas-bg: #9c7758; // fond des popups (signalement, mise à jour...)
+    --page-bas-border-color: var(--box-border); // bordure des popups (repris de base.scss)
     --popup-progress-track-bg: rgba(0, 0, 0, 0.1); // rail de la barre de téléchargement
     --popup-progress-fill-bg: var(--box-border); // remplissage de la barre de téléchargement
 

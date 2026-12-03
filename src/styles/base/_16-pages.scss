@@ -1,17 +1,17 @@
-// src/styles/base/_16-popups.scss
+// src/styles/base/_16-pages.scss
 // Popups, page « mode réel », signalement, comptes.
 
 // --- Popup de mise à jour de l'app ---
-.update-prompt-overlay {
+.page-bas-overlay {
     background: rgba(0, 0, 0, 0.5);
     @extend %flex-center;
     z-index: 200;
     padding: 24px;
 }
-.update-prompt-box {
-    background-color: var(--update-prompt-bg);
+.page-bas-box {
+    background-color: var(--page-bas-bg);
     border-radius: var(--radius-box);
-    border: var(--border-width) solid var(--update-prompt-border-color);
+    border: var(--border-width) solid var(--page-bas-border-color);
     padding: 20px;
     max-width: 320px;
     width: 100%;
@@ -61,7 +61,7 @@
         animation: signaler-feuille-monte 0.3s ease-out;
     }
 // Le conteneur du popup devient le contenu de la page : plus de fond assombri, contenu centré verticalement
-.mode-reel-page .update-prompt-overlay {
+.mode-reel-page .page-bas-overlay {
     position: absolute;
     background: none;
     padding: calc(64px + var(--safe-top)) 24px calc(24px + var(--safe-bottom)); // place pour la croix en haut
@@ -69,7 +69,7 @@
 }
 // Boîte de la page « mode réel » : même fond et même bordure que les boîtes des autres pages,
 // pour que les textes (couleur --box-text) restent lisibles sur le fond d'écran
-.mode-reel-page .update-prompt-box {
+.mode-reel-page .page-bas-box {
     background-color: var(--box-bg);
     border: var(--border-width) solid var(--box-border);
     border-radius: var(--radius-box);
@@ -77,7 +77,7 @@
     max-width: 420px;
 }
 // Texte du bouton « Se connecter » de la page « mode réel » : couleur réglée par thème (--mode-reel-btn-text)
-.app-root-container .mode-reel-page .update-prompt-btn-primary {
+.app-root-container .mode-reel-page .page-bas-btn-primary {
     color: var(--mode-reel-btn-text);
 }
 // Croix de fermeture en haut à droite (image fermer du thème)
@@ -106,19 +106,19 @@
 }
 
 // Popup pseudo/mot de passe de l'accueil : couleur fixe (indépendante du thème), classe doublée pour gagner en spécificité.
-.pseudo-popup-accueil.pseudo-popup-accueil .update-prompt-text,
-.pseudo-popup-accueil.pseudo-popup-accueil .compte-lien-secondaire,
-.pseudo-popup-accueil.pseudo-popup-accueil .compte-question-exemple {
+.compte-pseudo-accueil.compte-pseudo-accueil .page-bas-text,
+.compte-pseudo-accueil.compte-pseudo-accueil .compte-lien-secondaire,
+.compte-pseudo-accueil.compte-pseudo-accueil .compte-question-exemple {
     color: var(--box-text);
 }
-.update-prompt-text {
+.page-bas-text {
     color: var(--box-text);
     font-size: 0.95em;
     margin: 0 0 16px;
     text-align: center;
     white-space: pre-line;
 }
-.update-prompt-actions {
+.page-bas-actions {
     display: flex;
     gap: 12px;
     justify-content: center;
@@ -135,7 +135,7 @@
     font-size: 2.2em;
     line-height: 1;
     padding: 4px;
-    // --box-text plutôt que --box-border : garanti lisible sur le fond clair de .update-prompt-box.
+    // --box-text plutôt que --box-border : garanti lisible sur le fond clair de .page-bas-box.
     color: var(--box-text);
     opacity: 0.6;
 }
@@ -144,11 +144,11 @@
     opacity: 1;
 }
 // Variante avec les boutons-image des barres de thème (empilés, pas côte à côte, images conçues pleine largeur).
-.update-prompt-actions-images {
+.page-bas-actions-images {
     @extend %flex-col;
     gap: 10px;
 }
-.update-prompt-btn {
+.page-bas-btn {
     flex: 1;
     padding: 10px 16px;
     border-radius: var(--radius-large);
@@ -188,36 +188,36 @@
     color: $c-white;
     text-shadow: 0 1px 3px rgba(0, 0, 0, 0.8);
 }
-.update-prompt-btn-secondary {
+.page-bas-btn-secondary {
     background-color: var(--btn-secondary-bg);
     color: var(--btn-secondary-text);
     border: var(--border-width) solid var(--btn-secondary-border-color);
 }
-.update-prompt-btn-primary {
+.page-bas-btn-primary {
     background-color: var(--btn-primary-bg);
     color: var(--btn-primary-text);
     border: none;
-}.update-prompt-btn-primary:active {
+}.page-bas-btn-primary:active {
     background-color: var(--btn-primary-active-bg);
 }
 
-.update-prompt-btn-primary:disabled {
+.page-bas-btn-primary:disabled {
     opacity: 0.5;
     cursor: default;
 }
-.update-prompt-progress {
+.page-bas-progress {
     width: 100%;
     height: 10px;
     border-radius: var(--radius-pill);
     background-color: var(--popup-progress-track-bg);
     overflow: hidden;
 }
-.update-prompt-progress-fill {
+.page-bas-progress-fill {
     height: 100%;
     background-color: var(--popup-progress-fill-bg);
     transition: width 0.2s linear;
 }
-.pseudo-popup-input {
+.compte-pseudo-input {
     display: block;
     width: 100%;
     box-sizing: border-box;
@@ -230,15 +230,15 @@
     font-size: 0.95em;
 }
 // Rogne le halo natif Android d'auto-remplissage (non stylable en CSS), via un conteneur ajusté avec overflow caché.
-.pseudo-popup-halo-masque {
+.compte-pseudo-halo-masque {
     overflow: hidden;
     border-radius: var(--radius-large);
     margin-bottom: 16px;
 }
-.pseudo-popup-halo-masque .pseudo-popup-input {
+.compte-pseudo-halo-masque .compte-pseudo-input {
     margin-bottom: 0;
 }
-.pseudo-popup-halo-masque .compte-mot-de-passe-oeil {
+.compte-pseudo-halo-masque .compte-mot-de-passe-oeil {
     bottom: 0;
 }
 .compte-mot-de-passe-input {
@@ -326,7 +326,7 @@
 }
 
 // Boutons "annuler"/"continuer" des popups (Signaler, Rembobiner) : chaque thème ne fournit plus que --img-btn-annuler/--img-btn-continuer.
-.profil-recommencer-confirmation .update-prompt-btn-secondary { // confirmation « recommencer la conversation » : image annuler
+.profil-recommencer-confirmation .page-bas-btn-secondary { // confirmation « recommencer la conversation » : image annuler
     background-image: var(--img-btn-annuler);
     background-size: cover;
     background-position: center;
@@ -335,7 +335,7 @@
     border: none;
     color: $c-white;
 }
-.profil-recommencer-confirmation .update-prompt-btn-primary { // confirmation « recommencer la conversation » : image continuer
+.profil-recommencer-confirmation .page-bas-btn-primary { // confirmation « recommencer la conversation » : image continuer
     background-image: var(--img-btn-continuer);
     background-size: cover;
     background-position: center;
@@ -352,7 +352,7 @@
 
 // Confirmation « recommencer » (Oui / Non) : texte court, centré exactement au milieu de l'image du bouton
 // (annule le décalage prévu pour les textes longs des autres popups). Proportion de l'image : 400 x 113.
-.profil-recommencer-confirmation .update-prompt-btn {
+.profil-recommencer-confirmation .page-bas-btn {
     display: flex;
     align-items: center; // centré verticalement
     justify-content: center; // centré horizontalement
