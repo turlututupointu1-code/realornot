@@ -249,6 +249,13 @@ $dossier: 'dentelle';
     --direct-attente-couleur: #7CFC9A;
     --direct-bandeau-couleur: #FF0000;
     /* <<< direct */
+  /* >>> icone-btn1 */
+  --icone-btn1-x: 10.3%;
+  --icone-btn1-y: 42.2%;
+  --icone-btn1-taille: 12.1%;
+  --icone-btn1-dx: 4%;
+  --icone-btn1-dy: 14%;
+  /* <<< icone-btn1 */
     --wallpaper: url('../images/#{$dossier}/fondecran.webp');
     --wallpaper-reel: url('../images/#{$dossier}/fondecran2.webp'); // fond d'écran du côté « Personne réelle » (choisi à la place de --wallpaper, voir base.scss)
     --img-search-bar: url('../images/#{$dossier}/recherche.webp');

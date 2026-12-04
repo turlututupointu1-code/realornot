@@ -196,29 +196,20 @@
         <div class="hero">
             <img src="/telecharger/icon.png" alt="">
             <h1>RealOrNot</h1>
-            <p>Deux façons de vivre des rencontres, une seule application : à toi de choisir ton côté de l'écran.</p>
+            <p class="phrase-libre">RealOrNot est développé dans l'esprit du logiciel libre : gratuit, sans popups intrusifs ni traqueurs cachés — juste des confirmations utiles pour éviter les erreurs.</p>
+            <p class="accroche"><strong>Deux façons de vivre des rencontres, une seule application : à vous de choisir votre côté de l'écran.</strong></p>
         </div>
 
         <section class="presentation">
-            <h2>Qu'est-ce que RealOrNot ?</h2>
-            <p>
-                RealOrNot est une application qui propose deux expériences distinctes : converser avec des
-                personnages imaginaires créés par intelligence artificielle, chacun avec sa propre
-                personnalité et son propre visage généré, ou bien rencontrer de vraies personnes autour de toi
-                grâce à un système de compatibilité et de messagerie.
-            </p>
-            <p>
-                L'application se personnalise entièrement selon tes goûts, avec plusieurs thèmes graphiques
-                très différents les uns des autres.
-            </p>
-            <p class="libre">
-                RealOrNot est développé dans l'esprit du logiciel libre : gratuit, sans popups intrusifs ni
-                traqueurs cachés — juste des confirmations utiles pour éviter les erreurs.
-            </p>
+            <h2>Converser avec des personnages imaginaires</h2>
+            <p>Les utilisateurs imaginent leur personnalité et leur apparence, des pieds à la tête. Les conversations, elles, sont générées automatiquement par une intelligence artificielle : ses réponses sont fictives et ne reflètent pas les propos du créateur.</p>
+            <h2>Converser avec des personnes réelles</h2>
+            <p>Trouver l'amour ou des amis grâce à la messagerie et à sa recherche de compatibilité.</p>
         </section>
 
         <section class="themes-vitrine">
-            <h2>Des thèmes graphiques variés</h2>
+            <h2>Choisissez parmi les 10 thèmes celui qui vous correspond</h2>
+            <footer>D'autres sections arriveront au fil du temps.</footer>
             <div class="themes">
                 <div class="theme-vignette" tabindex="0">
                     <div class="deux-coques">
@@ -294,7 +285,6 @@
         </section>
     </main>
 
-    <footer>D'autres sections arriveront ici au fil du temps.</footer>
 
     <script>
         const boutonBurger = document.getElementById('bouton-burger');
@@ -361,5 +351,39 @@
     });
 </script>
 <!-- <<< vitrine-fond -->
+<!-- >>> vitrine-texte -->
+<style>
+    .presentation { text-align: center; }
+    .presentation h2 { margin: 30px 0 10px; }
+    .hero .phrase-libre { color: var(--texte); margin-bottom: 18px; }
+</style>
+<script>
+    // couleur du texte pour chaque fond
+    const encres = {
+        'dentelle': '#4a3020', 'gothique': '#f0d6a0', 'cyberpunk': '#6ffaf0', 'givre': '#d6ecff',
+        'gelee': '#3a2064', 'laiton': '#f5d684', 'onde-vapeur': '#ffffff', 'relief-doux': '#1f2a50',
+        'verre-translucide': '#10335e', 'vert-encapsule': '#0c402c',
+    };
+    const mettreEncre = (theme) => {
+        if (!encres[theme]) return;
+        document.documentElement.style.setProperty('--texte', encres[theme]);
+        document.documentElement.style.setProperty('--texte-attenue', encres[theme]);
+    };
+    mettreEncre('dentelle');
+    document.querySelectorAll('.theme-vignette').forEach((v) => {
+        const theme = v.querySelector('img').getAttribute('src').replace(/^.*\/coque-|\.webp.*$/g, '');
+        ['mouseenter', 'focus', 'click'].forEach((e) => v.addEventListener(e, () => mettreEncre(theme)));
+    });
+</script>
+<!-- <<< vitrine-texte -->
+<style>
+    /* vitrine-espaces */
+    .hero .phrase-libre { font-size: 0.85em; font-weight: normal; }
+    .hero .accroche { color: var(--texte); }
+    .hero, section { margin-bottom: 28px; }
+    .presentation h2 { margin: 18px 0 6px; }
+    .presentation h2:first-child { margin-top: 0; }
+    .presentation p { margin: 0; }
+</style>
 </body>
 </html>

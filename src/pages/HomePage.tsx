@@ -21,8 +21,6 @@ interface Creation {
     nbMessages?: number; // nombre de messages adressés au personnage
 }
 
-const categories = ['Tous', 'Famille', 'Amis', 'Rencontres', 'People', 'Voyage', 'Fiction', 'Animaux', 'Science', 'Histoire'];
-
 // Clés d'URL stables (indépendantes de la langue) -> nom de catégorie réel dans les données.
 const CATEGORY_KEY_TO_NAME: Record<string, string> = {
     famille: 'Famille',
@@ -49,24 +47,7 @@ const paginationMemoire: Record<string, number> = {};
 // Position de scroll mémorisée par "catégorie:page" (voir scrollKey plus bas).
 const scrollMemoireAccueil: Record<string, number> = {};
 
-const mockCreations: Creation[] = [
-    { id: 101, title: "Portrait Famille Cyber", imageUrl: 'placeholder', style: 'Cyberpunk', category: 'Famille' },
-    { id: 102, title: "Soirée entre Amis", imageUrl: 'placeholder', style: 'Néon', category: 'Amis' },
-    { id: 103, title: "Dîner Romantique", imageUrl: 'placeholder', style: 'Rétro', category: 'Rencontres' },
-    { id: 104, title: "Star sur Tapis Rouge", imageUrl: 'placeholder', style: 'Glamour', category: 'People' },
-    { id: 105, title: "Réunion de Famille", imageUrl: 'placeholder', style: 'Classique', category: 'Famille' },
-    { id: 106, title: "Groupe d'Amis", imageUrl: 'placeholder', style: 'Urbain', category: 'Amis' },
-    { id: 107, title: "Premier Date", imageUrl: 'placeholder', style: 'Romantique', category: 'Rencontres' },
-    { id: 108, title: "Influenceur Mode", imageUrl: 'placeholder', style: 'Moderne', category: 'People' },
-    // 392 générées + 8 fixes = 400 -> exactement 8 pages de 50 sur "Tous", pour la démo de pagination.
-    ...Array.from({ length: 392 }, (_, i) => ({
-        id: 200 + i,
-        title: `Création ${i + 1} - ${categories[i % categories.length]}`,
-        imageUrl: 'placeholder',
-        style: i % 2 === 0 ? 'Cyberpunk' : 'Fantaisie',
-        category: categories[i % categories.length],
-    })),
-];
+const mockCreations: Creation[] = [];
 
 
 

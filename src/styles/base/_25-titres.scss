@@ -259,3 +259,18 @@ body .top-bar-box:has(.create-banner-title) .search-bar-wrapper {
     body .top-bar-box:has(.create-banner-title) { margin-top: calc(var(--safe-top, 0px) + 40px + var(--titre-haut, -30px)) !important; }
 }
 /* <<< hauteur-titres */
+
+/* >>> icone-btn1 */
+// Icône des boutons faits avec barre1 : mêmes réglages que barre2, mais à part (réglée par thème avec mise-en-page.sh).
+//   --icone-btn1-x / -y / -taille / -dx / -dy ; sans réglage, reprend ceux de --icone-btn-*
+body .create-btn-image:has(img[src*="barre1"]) .create-banner-icon.create-banner-icon {
+    position: absolute;
+    left: var(--icone-btn1-x, var(--icone-btn-x, 10.3%));
+    top: var(--icone-btn1-y, var(--icone-btn-y, 42.2%));
+    width: var(--icone-btn1-taille, var(--icone-btn-taille, 7.5%));
+    height: auto;
+    translate: none;
+    scale: none;
+    transform: translate(calc(-50% + var(--icone-btn1-dx, var(--icone-btn-dx, 0%))), calc(-50% + var(--icone-btn1-dy, var(--icone-btn-dy, 0%))));
+}
+/* <<< icone-btn1 */
