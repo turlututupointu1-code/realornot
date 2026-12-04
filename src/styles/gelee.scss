@@ -330,7 +330,7 @@ $dossier: 'gelee';
 
 // Coque (écran large) : fond affiché autour de la coque et ombre portée de la coque. Posés sur :root (la coque est dessinée par body::before).
 :root:has(.theme-#{$dossier}) {
-    --coque-bg: linear-gradient(#e9dcc3, #cdb894);
+    --coque-bg: linear-gradient(#e4dbf5, #b7a3dd);
     --coque-shadow: 0 20px 35px #000000cc;
     // Coque (écran large) : image et arrondi du contenu (rayon = arrondi de l'ouverture en pixels de coque, 883 de haut)
     --img-coque: url('../images/#{$dossier}/coque.webp');
@@ -364,3 +364,26 @@ $dossier: 'gelee';
     font-weight: 700;
 }
 /* <<< bouton-prendre-photo */
+
+/* >>> ascenseur-saisie */
+.theme-gelee {
+    --chat-bar-bg: #d9ccefe6;            // fond de la barre de saisie
+    --chat-bar-border-color: #9575cd;  // trait au-dessus de la barre
+    --scroll-track: #ece4f6;            // fond de l'ascenseur
+    --scroll-thumb: #9575cd;         // curseur
+    --scroll-thumb-border: #5e43a0;     // bordure du curseur
+    --scroll-thumb-hover: #7e57c2;    // curseur sous la souris
+}
+@media (hover: hover) and (pointer: fine) {
+    :root:has(.theme-gelee)::-webkit-scrollbar-track,
+    :root:has(.theme-gelee) *::-webkit-scrollbar-track,
+    :root:has(.theme-gelee)::-webkit-scrollbar-corner,
+    :root:has(.theme-gelee) *::-webkit-scrollbar-corner { background: #ece4f6; }
+    :root:has(.theme-gelee)::-webkit-scrollbar-thumb,
+    :root:has(.theme-gelee) *::-webkit-scrollbar-thumb { background: #9575cd; border: 1px solid #5e43a0; }
+    :root:has(.theme-gelee)::-webkit-scrollbar-thumb:hover,
+    :root:has(.theme-gelee) *::-webkit-scrollbar-thumb:hover { background: #7e57c2; }
+    :root:has(.theme-gelee)::-webkit-scrollbar-button:single-button,
+    :root:has(.theme-gelee) *::-webkit-scrollbar-button:single-button { background-color: #ece4f6; }
+}
+/* <<< ascenseur-saisie */

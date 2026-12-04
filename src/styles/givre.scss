@@ -333,7 +333,7 @@ $dossier: 'givre';
 
 // Coque (écran large) : fond affiché autour de la coque et ombre portée de la coque. Posés sur :root (la coque est dessinée par body::before).
 :root:has(.theme-#{$dossier}) {
-    --coque-bg: linear-gradient(#e9dcc3, #cdb894);
+    --coque-bg: linear-gradient(#16386b, #08193a);
     --coque-shadow: 0 20px 35px #000000cc;
     // Coque (écran large) : image et arrondi du contenu (rayon = arrondi de l'ouverture en pixels de coque, 883 de haut)
     --img-coque: url('../images/#{$dossier}/coque.webp');
@@ -352,3 +352,26 @@ $dossier: 'givre';
     font-weight: 700;
 }
 /* <<< bouton-prendre-photo */
+
+/* >>> ascenseur-saisie */
+.theme-givre {
+    --chat-bar-bg: #061a3ae6;            // fond de la barre de saisie
+    --chat-bar-border-color: #8fd3ff;  // trait au-dessus de la barre
+    --scroll-track: #0b2a5a;            // fond de l'ascenseur
+    --scroll-thumb: #8fd3ff;         // curseur
+    --scroll-thumb-border: #eaf6ff;     // bordure du curseur
+    --scroll-thumb-hover: #bfe6ff;    // curseur sous la souris
+}
+@media (hover: hover) and (pointer: fine) {
+    :root:has(.theme-givre)::-webkit-scrollbar-track,
+    :root:has(.theme-givre) *::-webkit-scrollbar-track,
+    :root:has(.theme-givre)::-webkit-scrollbar-corner,
+    :root:has(.theme-givre) *::-webkit-scrollbar-corner { background: #0b2a5a; }
+    :root:has(.theme-givre)::-webkit-scrollbar-thumb,
+    :root:has(.theme-givre) *::-webkit-scrollbar-thumb { background: #8fd3ff; border: 1px solid #eaf6ff; }
+    :root:has(.theme-givre)::-webkit-scrollbar-thumb:hover,
+    :root:has(.theme-givre) *::-webkit-scrollbar-thumb:hover { background: #bfe6ff; }
+    :root:has(.theme-givre)::-webkit-scrollbar-button:single-button,
+    :root:has(.theme-givre) *::-webkit-scrollbar-button:single-button { background-color: #0b2a5a; }
+}
+/* <<< ascenseur-saisie */

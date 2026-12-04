@@ -330,7 +330,7 @@ $dossier: 'vert-encapsule';
 
 // Coque (écran large) : fond affiché autour de la coque et ombre portée de la coque. Posés sur :root (la coque est dessinée par body::before).
 :root:has(.theme-#{$dossier}) {
-    --coque-bg: linear-gradient(#e9dcc3, #cdb894);
+    --coque-bg: linear-gradient(#cdeede, #7dbd9e);
     --coque-shadow: 0 20px 35px #000000cc;
     // Coque (écran large) : image et arrondi du contenu (rayon = arrondi de l'ouverture en pixels de coque, 883 de haut)
     --img-coque: url('../images/#{$dossier}/coque.webp');
@@ -378,3 +378,26 @@ $dossier: 'vert-encapsule';
     filter: drop-shadow(0 0 3px var(--halo-fleche)) drop-shadow(0 0 7px var(--halo-fleche)) !important;
 }
 /* <<< halo-fleches */
+
+/* >>> ascenseur-saisie */
+.theme-vert-encapsule {
+    --chat-bar-bg: #7fc4a4e6;            // fond de la barre de saisie
+    --chat-bar-border-color: #6fbf9a;  // trait au-dessus de la barre
+    --scroll-track: #d2f0e2;            // fond de l'ascenseur
+    --scroll-thumb: #6fbf9a;         // curseur
+    --scroll-thumb-border: #1f4a36;     // bordure du curseur
+    --scroll-thumb-hover: #8fd4b2;    // curseur sous la souris
+}
+@media (hover: hover) and (pointer: fine) {
+    :root:has(.theme-vert-encapsule)::-webkit-scrollbar-track,
+    :root:has(.theme-vert-encapsule) *::-webkit-scrollbar-track,
+    :root:has(.theme-vert-encapsule)::-webkit-scrollbar-corner,
+    :root:has(.theme-vert-encapsule) *::-webkit-scrollbar-corner { background: #d2f0e2; }
+    :root:has(.theme-vert-encapsule)::-webkit-scrollbar-thumb,
+    :root:has(.theme-vert-encapsule) *::-webkit-scrollbar-thumb { background: #6fbf9a; border: 1px solid #1f4a36; }
+    :root:has(.theme-vert-encapsule)::-webkit-scrollbar-thumb:hover,
+    :root:has(.theme-vert-encapsule) *::-webkit-scrollbar-thumb:hover { background: #8fd4b2; }
+    :root:has(.theme-vert-encapsule)::-webkit-scrollbar-button:single-button,
+    :root:has(.theme-vert-encapsule) *::-webkit-scrollbar-button:single-button { background-color: #d2f0e2; }
+}
+/* <<< ascenseur-saisie */

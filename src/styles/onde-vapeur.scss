@@ -329,7 +329,7 @@ $dossier: 'onde-vapeur';
 
 // Coque (écran large) : fond affiché autour de la coque et ombre portée de la coque. Posés sur :root (la coque est dessinée par body::before).
 :root:has(.theme-#{$dossier}) {
-    --coque-bg: linear-gradient(#e9dcc3, #cdb894);
+    --coque-bg: linear-gradient(#4a82c4, #24486f);
     --coque-shadow: 0 20px 35px #000000cc;
     // Coque (écran large) : image et arrondi du contenu (rayon = arrondi de l'ouverture en pixels de coque, 883 de haut)
     --img-coque: url('../images/#{$dossier}/coque.webp');
@@ -363,3 +363,26 @@ $dossier: 'onde-vapeur';
     font-weight: 700;
 }
 /* <<< bouton-prendre-photo */
+
+/* >>> ascenseur-saisie */
+.theme-onde-vapeur {
+    --chat-bar-bg: #2f5c94e6;            // fond de la barre de saisie
+    --chat-bar-border-color: #3a4350;  // trait au-dessus de la barre
+    --scroll-track: #cfe0f2;            // fond de l'ascenseur
+    --scroll-thumb: #4a82c4;         // curseur
+    --scroll-thumb-border: #3a4350;     // bordure du curseur
+    --scroll-thumb-hover: #6a9ad4;    // curseur sous la souris
+}
+@media (hover: hover) and (pointer: fine) {
+    :root:has(.theme-onde-vapeur)::-webkit-scrollbar-track,
+    :root:has(.theme-onde-vapeur) *::-webkit-scrollbar-track,
+    :root:has(.theme-onde-vapeur)::-webkit-scrollbar-corner,
+    :root:has(.theme-onde-vapeur) *::-webkit-scrollbar-corner { background: #cfe0f2; }
+    :root:has(.theme-onde-vapeur)::-webkit-scrollbar-thumb,
+    :root:has(.theme-onde-vapeur) *::-webkit-scrollbar-thumb { background: #4a82c4; border: 1px solid #3a4350; }
+    :root:has(.theme-onde-vapeur)::-webkit-scrollbar-thumb:hover,
+    :root:has(.theme-onde-vapeur) *::-webkit-scrollbar-thumb:hover { background: #6a9ad4; }
+    :root:has(.theme-onde-vapeur)::-webkit-scrollbar-button:single-button,
+    :root:has(.theme-onde-vapeur) *::-webkit-scrollbar-button:single-button { background-color: #cfe0f2; }
+}
+/* <<< ascenseur-saisie */

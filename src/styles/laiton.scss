@@ -329,7 +329,7 @@ $dossier: 'laiton';
 
 // Coque (écran large) : fond affiché autour de la coque et ombre portée de la coque. Posés sur :root (la coque est dessinée par body::before).
 :root:has(.theme-#{$dossier}) {
-    --coque-bg: linear-gradient(#e9dcc3, #cdb894);
+    --coque-bg: linear-gradient(#24406f, #0f1c38);
     --coque-shadow: 0 20px 35px #000000cc;
     // Coque (écran large) : image et arrondi du contenu (rayon = arrondi de l'ouverture en pixels de coque, 883 de haut)
     --img-coque: url('../images/#{$dossier}/coque.webp');
@@ -348,3 +348,26 @@ $dossier: 'laiton';
     font-weight: 700;
 }
 /* <<< bouton-prendre-photo */
+
+/* >>> ascenseur-saisie */
+.theme-laiton {
+    --chat-bar-bg: #14264de6;            // fond de la barre de saisie
+    --chat-bar-border-color: #c9a96a;  // trait au-dessus de la barre
+    --scroll-track: #14264d;            // fond de l'ascenseur
+    --scroll-thumb: #c9a96a;         // curseur
+    --scroll-thumb-border: #8a6a2a;     // bordure du curseur
+    --scroll-thumb-hover: #e0c488;    // curseur sous la souris
+}
+@media (hover: hover) and (pointer: fine) {
+    :root:has(.theme-laiton)::-webkit-scrollbar-track,
+    :root:has(.theme-laiton) *::-webkit-scrollbar-track,
+    :root:has(.theme-laiton)::-webkit-scrollbar-corner,
+    :root:has(.theme-laiton) *::-webkit-scrollbar-corner { background: #14264d; }
+    :root:has(.theme-laiton)::-webkit-scrollbar-thumb,
+    :root:has(.theme-laiton) *::-webkit-scrollbar-thumb { background: #c9a96a; border: 1px solid #8a6a2a; }
+    :root:has(.theme-laiton)::-webkit-scrollbar-thumb:hover,
+    :root:has(.theme-laiton) *::-webkit-scrollbar-thumb:hover { background: #e0c488; }
+    :root:has(.theme-laiton)::-webkit-scrollbar-button:single-button,
+    :root:has(.theme-laiton) *::-webkit-scrollbar-button:single-button { background-color: #14264d; }
+}
+/* <<< ascenseur-saisie */

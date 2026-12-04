@@ -164,6 +164,17 @@
         font-size: 0.85em;
         padding-bottom: 20px;
     }
+
+
+    /* >>> vitrine-survol */
+    .deux-coques { position: relative; width: 200px; aspect-ratio: 580 / 883; margin-bottom: 10px; }
+    .theme-vignette .deux-coques img {
+        position: absolute; inset: 0; width: 100%; height: 100%; margin: 0;
+        object-fit: contain; border-radius: 0; box-shadow: none; transition: opacity 0.3s;
+    }
+    .theme-vignette .deux-coques img.dos { opacity: 0; }
+    .theme-vignette:hover img.dos, .theme-vignette:focus img.dos { opacity: 1; }
+    .theme-vignette:hover .deux-coques img:not(.dos), .theme-vignette:focus .deux-coques img:not(.dos) { opacity: 0; }
 </style>
 </head>
 <body>
@@ -177,6 +188,7 @@
         <a id="lien-android" href="#">Télécharger pour Android</a>
         <a id="lien-windows" href="#">Télécharger pour Windows</a>
         <a id="lien-linux" href="#">Télécharger pour Linux (.deb)</a>
+        <a id="lien-appimage" href="#">Autres Linux (AppImage)</a>
         <a href="mailto:turlututupointu3@gmail.com">Contact</a>
     </nav>
 
@@ -208,21 +220,75 @@
         <section class="themes-vitrine">
             <h2>Des thèmes graphiques variés</h2>
             <div class="themes">
-                <div class="theme-vignette">
-                    <img src="/telecharger/theme-beige.webp" alt="">
+                <div class="theme-vignette" tabindex="0">
+                    <div class="deux-coques">
+                        <img src="/telecharger/coque-dentelle.webp" alt="Dentelle">
+                        <img class="dos" src="/telecharger/coque2-dentelle.webp" alt="Dentelle, côté personne réelle">
+                    </div>
                     <span>Dentelle</span>
                 </div>
-                <div class="theme-vignette">
-                    <img src="/telecharger/theme-gothique.webp" alt="">
+                <div class="theme-vignette" tabindex="0">
+                    <div class="deux-coques">
+                        <img src="/telecharger/coque-gothique.webp" alt="Gothique">
+                        <img class="dos" src="/telecharger/coque2-gothique.webp" alt="Gothique, côté personne réelle">
+                    </div>
                     <span>Gothique</span>
                 </div>
-                <div class="theme-vignette">
-                    <img src="/telecharger/theme-cyberpunk.webp" alt="">
+                <div class="theme-vignette" tabindex="0">
+                    <div class="deux-coques">
+                        <img src="/telecharger/coque-cyberpunk.webp" alt="Cyberpunk">
+                        <img class="dos" src="/telecharger/coque2-cyberpunk.webp" alt="Cyberpunk, côté personne réelle">
+                    </div>
                     <span>Cyberpunk</span>
                 </div>
-                <div class="theme-vignette">
-                    <img src="/telecharger/theme-givre.webp" alt="">
+                <div class="theme-vignette" tabindex="0">
+                    <div class="deux-coques">
+                        <img src="/telecharger/coque-givre.webp" alt="Givre">
+                        <img class="dos" src="/telecharger/coque2-givre.webp" alt="Givre, côté personne réelle">
+                    </div>
                     <span>Givre</span>
+                </div>
+                <div class="theme-vignette" tabindex="0">
+                    <div class="deux-coques">
+                        <img src="/telecharger/coque-gelee.webp" alt="Gelée">
+                        <img class="dos" src="/telecharger/coque2-gelee.webp" alt="Gelée, côté personne réelle">
+                    </div>
+                    <span>Gelée</span>
+                </div>
+                <div class="theme-vignette" tabindex="0">
+                    <div class="deux-coques">
+                        <img src="/telecharger/coque-laiton.webp" alt="Laiton">
+                        <img class="dos" src="/telecharger/coque2-laiton.webp" alt="Laiton, côté personne réelle">
+                    </div>
+                    <span>Laiton</span>
+                </div>
+                <div class="theme-vignette" tabindex="0">
+                    <div class="deux-coques">
+                        <img src="/telecharger/coque-onde-vapeur.webp" alt="Onde vapeur">
+                        <img class="dos" src="/telecharger/coque2-onde-vapeur.webp" alt="Onde vapeur, côté personne réelle">
+                    </div>
+                    <span>Onde vapeur</span>
+                </div>
+                <div class="theme-vignette" tabindex="0">
+                    <div class="deux-coques">
+                        <img src="/telecharger/coque-relief-doux.webp" alt="Relief doux">
+                        <img class="dos" src="/telecharger/coque2-relief-doux.webp" alt="Relief doux, côté personne réelle">
+                    </div>
+                    <span>Relief doux</span>
+                </div>
+                <div class="theme-vignette" tabindex="0">
+                    <div class="deux-coques">
+                        <img src="/telecharger/coque-verre-translucide.webp" alt="Verre translucide">
+                        <img class="dos" src="/telecharger/coque2-verre-translucide.webp" alt="Verre translucide, côté personne réelle">
+                    </div>
+                    <span>Verre translucide</span>
+                </div>
+                <div class="theme-vignette" tabindex="0">
+                    <div class="deux-coques">
+                        <img src="/telecharger/coque-vert-encapsule.webp" alt="Vert encapsulé">
+                        <img class="dos" src="/telecharger/coque2-vert-encapsule.webp" alt="Vert encapsulé, côté personne réelle">
+                    </div>
+                    <span>Vert encapsulé</span>
                 </div>
             </div>
         </section>
@@ -256,6 +322,7 @@
                     ['android', 'lien-android'],
                     ['windows', 'lien-windows'],
                     ['linux', 'lien-linux'],
+                    ['appimage', 'lien-appimage'],
                 ].forEach(([cle, idLien]) => {
                     const lien = document.getElementById(idLien);
                     const url = lienPour(cle);
@@ -271,5 +338,28 @@
                 // Liens laissés inactifs (href="#") si les versions ne peuvent pas être chargées.
             });
     </script>
+<!-- >>> vitrine-fond -->
+<style>
+    html { min-height: 100%; background: linear-gradient(#e9dcc3, #cdb894) fixed; }
+    body, .barre-haut { background: transparent; }
+</style>
+<script>
+    const fonds = {"dentelle": ["#e9dcc3", "#cdb894", 0], "gothique": ["#3b2a31", "#1c1318", 1], "cyberpunk": ["#2a2f52", "#151833", 1], "givre": ["#16386b", "#08193a", 1], "gelee": ["#e4dbf5", "#b7a3dd", 0], "laiton": ["#24406f", "#0f1c38", 1], "onde-vapeur": ["#4a82c4", "#24486f", 1], "relief-doux": ["#d5def0", "#9aa8cc", 0], "verre-translucide": ["#dbe8fa", "#8fb0dc", 0], "vert-encapsule": ["#cdeede", "#7dbd9e", 0]};
+    const mettreFond = (theme) => {
+        if (!fonds[theme]) return;
+        const [haut, bas, sombre] = fonds[theme];
+        const racine = document.documentElement;
+        racine.style.background = `linear-gradient(${haut}, ${bas}) fixed`;
+        racine.style.setProperty('--texte', sombre ? '#ffffff' : '#1c1d22');
+        racine.style.setProperty('--texte-attenue', sombre ? '#e3e5ee' : '#3f414b');
+        racine.style.setProperty('--carte', sombre ? bas : haut);
+    };
+    mettreFond('dentelle');
+    document.querySelectorAll('.theme-vignette').forEach((v) => {
+        const theme = v.querySelector('img').getAttribute('src').replace(/^.*\/coque-|\.webp.*$/g, '');
+        ['mouseenter', 'focus', 'click'].forEach((e) => v.addEventListener(e, () => mettreFond(theme)));
+    });
+</script>
+<!-- <<< vitrine-fond -->
 </body>
 </html>

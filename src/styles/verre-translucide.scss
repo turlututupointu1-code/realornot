@@ -329,7 +329,7 @@ $dossier: 'verre-translucide';
 
 // Coque (écran large) : fond affiché autour de la coque et ombre portée de la coque. Posés sur :root (la coque est dessinée par body::before).
 :root:has(.theme-#{$dossier}) {
-    --coque-bg: linear-gradient(#e9dcc3, #cdb894);
+    --coque-bg: linear-gradient(#dbe8fa, #8fb0dc);
     --coque-shadow: 0 20px 35px #000000cc;
     // Coque (écran large) : image et arrondi du contenu (rayon = arrondi de l'ouverture en pixels de coque, 883 de haut)
     --img-coque: url('../images/#{$dossier}/coque.webp');
@@ -363,3 +363,26 @@ $dossier: 'verre-translucide';
     font-weight: 700;
 }
 /* <<< bouton-prendre-photo */
+
+/* >>> ascenseur-saisie */
+.theme-verre-translucide {
+    --chat-bar-bg: #9fbfe8cc;            // fond de la barre de saisie
+    --chat-bar-border-color: #6f8fc0;  // trait au-dessus de la barre
+    --scroll-track: #dbe8fa;            // fond de l'ascenseur
+    --scroll-thumb: #6f8fc0;         // curseur
+    --scroll-thumb-border: #23406b;     // bordure du curseur
+    --scroll-thumb-hover: #8aa8d6;    // curseur sous la souris
+}
+@media (hover: hover) and (pointer: fine) {
+    :root:has(.theme-verre-translucide)::-webkit-scrollbar-track,
+    :root:has(.theme-verre-translucide) *::-webkit-scrollbar-track,
+    :root:has(.theme-verre-translucide)::-webkit-scrollbar-corner,
+    :root:has(.theme-verre-translucide) *::-webkit-scrollbar-corner { background: #dbe8fa; }
+    :root:has(.theme-verre-translucide)::-webkit-scrollbar-thumb,
+    :root:has(.theme-verre-translucide) *::-webkit-scrollbar-thumb { background: #6f8fc0; border: 1px solid #23406b; }
+    :root:has(.theme-verre-translucide)::-webkit-scrollbar-thumb:hover,
+    :root:has(.theme-verre-translucide) *::-webkit-scrollbar-thumb:hover { background: #8aa8d6; }
+    :root:has(.theme-verre-translucide)::-webkit-scrollbar-button:single-button,
+    :root:has(.theme-verre-translucide) *::-webkit-scrollbar-button:single-button { background-color: #dbe8fa; }
+}
+/* <<< ascenseur-saisie */

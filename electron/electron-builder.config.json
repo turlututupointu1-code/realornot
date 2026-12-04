@@ -22,11 +22,15 @@
   },
   "mac": {
     "category": "your.app.category.type",
-    "target": "dmg"
+    "target": "dmg",
+    "icon": "resources/icon.png"
   },
   "linux": {
-    "target": ["AppImage", "deb"],
-    "icon": "build/icons",
+    "target": [
+      "AppImage",
+      "deb"
+    ],
+    "icon": "resources/icons",
     "category": "Utility",
     "maintainer": "Philippe <turlututupointu3@gmail.com>"
   }

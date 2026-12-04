@@ -329,7 +329,7 @@ $dossier: 'relief-doux';
 
 // Coque (écran large) : fond affiché autour de la coque et ombre portée de la coque. Posés sur :root (la coque est dessinée par body::before).
 :root:has(.theme-#{$dossier}) {
-    --coque-bg: linear-gradient(#e9dcc3, #cdb894);
+    --coque-bg: linear-gradient(#d5def0, #9aa8cc);
     --coque-shadow: 0 20px 35px #000000cc;
     // Coque (écran large) : image et arrondi du contenu (rayon = arrondi de l'ouverture en pixels de coque, 883 de haut)
     --img-coque: url('../images/#{$dossier}/coque.webp');
@@ -363,3 +363,26 @@ $dossier: 'relief-doux';
     font-weight: 700;
 }
 /* <<< bouton-prendre-photo */
+
+/* >>> ascenseur-saisie */
+.theme-relief-doux {
+    --chat-bar-bg: #9dabd0e6;            // fond de la barre de saisie
+    --chat-bar-border-color: #8a96b8;  // trait au-dessus de la barre
+    --scroll-track: #d5def0;            // fond de l'ascenseur
+    --scroll-thumb: #8a96b8;         // curseur
+    --scroll-thumb-border: #5a668a;     // bordure du curseur
+    --scroll-thumb-hover: #a4b0d0;    // curseur sous la souris
+}
+@media (hover: hover) and (pointer: fine) {
+    :root:has(.theme-relief-doux)::-webkit-scrollbar-track,
+    :root:has(.theme-relief-doux) *::-webkit-scrollbar-track,
+    :root:has(.theme-relief-doux)::-webkit-scrollbar-corner,
+    :root:has(.theme-relief-doux) *::-webkit-scrollbar-corner { background: #d5def0; }
+    :root:has(.theme-relief-doux)::-webkit-scrollbar-thumb,
+    :root:has(.theme-relief-doux) *::-webkit-scrollbar-thumb { background: #8a96b8; border: 1px solid #5a668a; }
+    :root:has(.theme-relief-doux)::-webkit-scrollbar-thumb:hover,
+    :root:has(.theme-relief-doux) *::-webkit-scrollbar-thumb:hover { background: #a4b0d0; }
+    :root:has(.theme-relief-doux)::-webkit-scrollbar-button:single-button,
+    :root:has(.theme-relief-doux) *::-webkit-scrollbar-button:single-button { background-color: #d5def0; }
+}
+/* <<< ascenseur-saisie */

@@ -4271,7 +4271,7 @@ def page_telecharger_asset(filename):
 
 RELEASES_JSON_PATH = os.path.join(APP_RELEASES_DIR, "releases.json")
 releases_lock = threading.Lock()
-PLATEFORMES_RELEASES = ("android", "windows", "linux")
+PLATEFORMES_RELEASES = ("android", "windows", "linux", "appimage")
 NOM_FICHIER_RELEASE_RE = re.compile(r"^[^/\\]+$")
 
 ROOT_PROJET_DIR = os.path.expanduser("~/Documents/Realornot")
@@ -4403,6 +4403,12 @@ def _lancer_build(job_id, plateforme):
                 else f"RealOrNot_{version}_amd64.deb"
             )
             _enregistrer_release(plateforme, version, source, nom_fichier)
+            if plateforme == "linux":
+                # La même compilation produit aussi l'AppImage (autres distributions Linux).
+                appimage = _plus_recent_fichier(os.path.join(ELECTRON_DIR, "dist", "*.AppImage"))
+                if appimage is None:
+                    raise RuntimeError("AppImage introuvable après le build.")
+                _enregistrer_release("appimage", version, appimage, f"RealOrNot_{version}_x86_64.AppImage")
         build_jobs[job_id]["status"] = "done"
     except Exception as e:
         build_jobs[job_id]["status"] = "error"
