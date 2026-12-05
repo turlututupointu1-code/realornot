@@ -283,6 +283,7 @@
                 </div>
             </div>
         </section>
+        <p class="partage">Si l'application vous plaît, parlez-en autour de vous et sur vos réseaux !</p>
     </main>
 
 
@@ -385,5 +386,129 @@
     .presentation h2:first-child { margin-top: 0; }
     .presentation p { margin: 0; }
 </style>
+<!-- >>> vitrine-habillage -->
+<style>
+    body::before { content: ''; position: fixed; inset: 0; z-index: -1; background: var(--v-fond) center / cover no-repeat; }
+    .hero, .presentation p, section footer, .partage, .theme-vignette span, #bouton-burger {
+        background: var(--v-bg); border: var(--v-ep) solid var(--v-bord); color: var(--v-texte);
+        border-radius: 16px; --texte: var(--v-texte); --texte-attenue: var(--v-texte);
+    }
+    .hero { padding: 18px 20px; }
+    .hero .phrase-libre, .hero .accroche, .hero h1 { color: var(--v-texte); }
+    .presentation p { padding: 12px 16px; }
+    .presentation h2, .themes-vitrine h2 {
+        container-type: inline-size; width: 100%; max-width: 480px; margin-left: auto; margin-right: auto; position: relative;
+    }
+    .presentation h2 span, .themes-vitrine h2 span {
+        display: flex; align-items: center; justify-content: center; text-align: center; box-sizing: border-box;
+        min-height: calc(100cqw / var(--v-ratio, 3.5)); padding: 2cqw 12cqw; font-size: 4.8cqw; line-height: 1.2;
+        background: var(--v-barre) center / 100% 100% no-repeat; color: var(--v-titre);
+        text-shadow: 0 1px 3px var(--v-halo);
+    }
+    section footer { width: fit-content; margin: 0 auto 18px; padding: 6px 14px; }
+    .theme-vignette span { display: inline-block; padding: 3px 12px; border-radius: 12px; }
+    .partage { max-width: 560px; text-align: center; padding: 14px 18px; margin: 0 0 24px; font-weight: bold; }
+</style>
+<script>
+    const habits = {"dentelle": {"bg": "#A48860CC", "bord": "#C4A876", "texte": "#4a2f3d", "ep": "3px", "titre": ""}, "gothique": {"bg": "#6d0000", "bord": "#8a6f4f", "texte": "#ffffff", "ep": "1px", "titre": ""}, "cyberpunk": {"bg": "#0D0D1A80", "bord": "#00FFB3", "texte": "#E0FFF5", "ep": "1px", "titre": ""}, "givre": {"bg": "#0b2a5acc", "bord": "#8fd3ff", "texte": "#eaf6ff", "ep": "3px", "titre": ""}, "gelee": {"bg": "#f6ecf2e6", "bord": "#9575cd", "texte": "#4a2f3d", "ep": "3px", "titre": ""}, "laiton": {"bg": "#1f3a73e6", "bord": "#c9a96a", "texte": "#f6ecd0", "ep": "3px", "titre": ""}, "onde-vapeur": {"bg": "#4a82c4d9", "bord": "#3a4350", "texte": "#ffffff", "ep": "3px", "titre": ""}, "relief-doux": {"bg": "#b9c7e6e6", "bord": "#8a96b8", "texte": "#2f3a5a", "ep": "3px", "titre": ""}, "verre-translucide": {"bg": "#c8dcf5cc", "bord": "#6f8fc0", "texte": "#23406b", "ep": "3px", "titre": ""}, "vert-encapsule": {"bg": "#a8e0c4cc", "bord": "#6fbf9a", "texte": "#1f4a36", "ep": "3px", "titre": ""}};
+    const noms = Object.keys(habits);
+    document.querySelectorAll('.presentation h2, .themes-vitrine h2').forEach((h) => {
+        const s = document.createElement('span'); s.textContent = h.textContent; h.replaceChildren(s);
+    });
+    let courant = '';
+    const habiller = (theme) => {
+        const h = habits[theme];
+        if (!h) return;
+        courant = theme;
+        mettreFond(theme);
+        mettreEncre(theme);
+        const poser = (n, v) => document.documentElement.style.setProperty(n, v);
+        poser('--v-fond', `url('/telecharger/fond-${theme}.webp')`);
+        poser('--v-barre', `url('/telecharger/barre-${theme}.webp')`);
+        poser('--v-bg', h.bg); poser('--v-bord', h.bord); poser('--v-texte', h.texte); poser('--v-ep', h.ep);
+        // couleur des titres : celle réglée dans le thème, sinon claire ou foncée selon la barre
+        const barre = new Image();
+        barre.onload = () => {
+            if (theme !== courant) return;
+            poser('--v-ratio', barre.naturalWidth / barre.naturalHeight);
+            let clair = false;
+            try {
+                const c = document.createElement('canvas'); c.width = c.height = 8;
+                const x = c.getContext('2d');
+                x.drawImage(barre, barre.naturalWidth * 0.25, barre.naturalHeight * 0.3, barre.naturalWidth * 0.5, barre.naturalHeight * 0.4, 0, 0, 8, 8);
+                const p = x.getImageData(0, 0, 8, 8).data;
+                let somme = 0;
+                for (let i = 0; i < p.length; i += 4) somme += 0.299 * p[i] + 0.587 * p[i + 1] + 0.114 * p[i + 2];
+                clair = somme / 64 > 140;
+            } catch (e) { /* on garde le texte blanc */ }
+            const titre = h.titre || (clair ? '#1c1d22' : '#ffffff');
+            poser('--v-titre', titre);
+            const n = parseInt(titre.slice(1), 16);
+            const titreClair = ((n >> 16) * 0.299 + ((n >> 8) & 255) * 0.587 + (n & 255) * 0.114) > 140;
+            poser('--v-halo', titreClair ? '#000000cc' : '#ffffffcc');
+        };
+        barre.src = `/telecharger/barre-${theme}.webp`;
+    };
+    habiller('dentelle');
+    // défilement automatique jusqu'à ce que le visiteur touche une coque
+    let defile = null;
+    if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        defile = setInterval(() => habiller(noms[(noms.indexOf(courant) + 1) % noms.length]), 6000);
+    }
+    document.querySelectorAll('.theme-vignette').forEach((v) => {
+        const theme = v.querySelector('img').getAttribute('src').replace(/^.*\/coque-|\.webp.*$/g, '');
+        ['pointerenter', 'focus', 'click'].forEach((e) => v.addEventListener(e, () => { clearInterval(defile); habiller(theme); }));
+    });
+</script>
+<!-- <<< vitrine-habillage -->
+<!-- >>> vitrine-langues -->
+<style>
+    #choix-langue { margin-right: auto; font: inherit; padding: 6px 10px; border-radius: 12px; cursor: pointer;
+        background: var(--v-bg); border: var(--v-ep) solid var(--v-bord); color: var(--v-texte); }
+    #choix-langue option { background: #ffffff; color: #1c1d22; }
+</style>
+<script>
+    const textes = {"fr": {"libre": "RealOrNot est développé dans l'esprit du logiciel libre : gratuit, sans popups intrusifs ni traqueurs cachés — juste des confirmations utiles pour éviter les erreurs.", "accroche": "Deux façons de vivre des rencontres, une seule application : à vous de choisir votre côté de l'écran.", "titreIA": "Converser avec des personnages imaginaires", "texteIA": "Les utilisateurs imaginent leur personnalité et leur apparence, des pieds à la tête. Les conversations, elles, sont générées automatiquement par une intelligence artificielle : ses réponses sont fictives et ne reflètent pas les propos du créateur.", "titreReel": "Converser avec des personnes réelles", "texteReel": "Trouver l'amour ou des amis grâce à la messagerie et à sa recherche de compatibilité.", "titreThemes": "Choisissez parmi les 10 thèmes celui qui vous correspond", "bientot": "D'autres sections arriveront au fil du temps.", "partage": "Si l'application vous plaît, parlez-en autour de vous et sur vos réseaux !", "enLigne": "Accéder directement en ligne", "android": "Télécharger pour Android", "windows": "Télécharger pour Windows", "linux": "Télécharger pour Linux (.deb)", "appimage": "Autres Linux (AppImage)", "contact": "Contact", "themes": {"gothique": "Gothique", "dentelle": "Dentelle", "cyberpunk": "Cyberpunk", "givre": "Givre", "gelee": "Gelée", "verre-translucide": "Verre translucide", "laiton": "Laiton", "relief-doux": "Relief doux", "onde-vapeur": "Onde vapeur", "vert-encapsule": "Vert encapsulé"}}, "en": {"libre": "RealOrNot is developed in the spirit of free software: free of charge, with no intrusive pop-ups or hidden trackers — only useful confirmations to prevent mistakes.", "accroche": "Two ways to meet, one single app: you choose your side of the screen.", "titreIA": "Chat with imaginary characters", "texteIA": "Users imagine their personality and appearance, from head to toe. The conversations are generated automatically by artificial intelligence: its replies are fictional and do not reflect the creator's words.", "titreReel": "Chat with real people", "texteReel": "Find love or friends through messaging and compatibility search.", "titreThemes": "Choose the theme that suits you from 10", "bientot": "More sections will arrive over time.", "partage": "If you like the app, tell the people around you and share it on your networks!", "enLigne": "Use it online", "android": "Download for Android", "windows": "Download for Windows", "linux": "Download for Linux (.deb)", "appimage": "Other Linux (AppImage)", "contact": "Contact", "themes": {"gothique": "Gothic", "dentelle": "Lace", "cyberpunk": "Cyberpunk", "givre": "Frosted", "gelee": "Jelly", "verre-translucide": "Translucent Glass", "laiton": "Brass", "relief-doux": "Soft Relief", "onde-vapeur": "Vapor Wave", "vert-encapsule": "Encapsulated Green"}}, "es": {"libre": "RealOrNot se desarrolla con el espíritu del software libre: gratis, sin ventanas emergentes molestas ni rastreadores ocultos; solo confirmaciones útiles para evitar errores.", "accroche": "Dos formas de conocer gente, una sola aplicación: usted elige su lado de la pantalla.", "titreIA": "Converse con personajes imaginarios", "texteIA": "Los usuarios imaginan su personalidad y su apariencia, de pies a cabeza. Las conversaciones las genera automáticamente una inteligencia artificial: sus respuestas son ficticias y no reflejan las palabras del creador.", "titreReel": "Converse con personas reales", "texteReel": "Encuentre el amor o amigos gracias a la mensajería y a la búsqueda de compatibilidad.", "titreThemes": "Elija entre los 10 temas el que va con usted", "bientot": "Con el tiempo llegarán más secciones.", "partage": "Si le gusta la aplicación, ¡hable de ella a su alrededor y en sus redes!", "enLigne": "Usar en línea", "android": "Descargar para Android", "windows": "Descargar para Windows", "linux": "Descargar para Linux (.deb)", "appimage": "Otros Linux (AppImage)", "contact": "Contacto", "themes": {"gothique": "Gótico", "dentelle": "Encaje", "cyberpunk": "Cyberpunk", "givre": "Escarchado", "gelee": "Gelatina", "verre-translucide": "Vidrio Translúcido", "laiton": "Latón", "relief-doux": "Relieve Suave", "onde-vapeur": "Onda Vapor", "vert-encapsule": "Verde Encapsulado"}}, "de": {"libre": "RealOrNot wird im Geist freier Software entwickelt: kostenlos, ohne aufdringliche Pop-ups oder versteckte Tracker – nur nützliche Bestätigungen, um Fehler zu vermeiden.", "accroche": "Zwei Arten, sich zu begegnen, eine einzige App: Sie wählen Ihre Seite des Bildschirms.", "titreIA": "Mit erfundenen Figuren chatten", "texteIA": "Die Nutzer erfinden deren Persönlichkeit und Aussehen von Kopf bis Fuß. Die Unterhaltungen werden automatisch von einer künstlichen Intelligenz erzeugt: Ihre Antworten sind fiktiv und geben nicht die Aussagen des Erstellers wieder.", "titreReel": "Mit echten Menschen chatten", "texteReel": "Finden Sie die Liebe oder Freunde über Nachrichten und die Kompatibilitätssuche.", "titreThemes": "Wählen Sie aus 10 Designs das, das zu Ihnen passt", "bientot": "Weitere Bereiche folgen nach und nach.", "partage": "Wenn Ihnen die App gefällt, erzählen Sie davon und teilen Sie sie in Ihren Netzwerken!", "enLigne": "Direkt online nutzen", "android": "Für Android herunterladen", "windows": "Für Windows herunterladen", "linux": "Für Linux herunterladen (.deb)", "appimage": "Andere Linux (AppImage)", "contact": "Kontakt", "themes": {"gothique": "Gotisch", "dentelle": "Spitze", "cyberpunk": "Cyberpunk", "givre": "Vereist", "gelee": "Gelee", "verre-translucide": "Transluzentes Glas", "laiton": "Messing", "relief-doux": "Sanftes Relief", "onde-vapeur": "Dampfwelle", "vert-encapsule": "Eingekapseltes Grün"}}, "it": {"libre": "RealOrNot è sviluppato nello spirito del software libero: gratuito, senza popup invadenti né tracker nascosti — solo conferme utili per evitare errori.", "accroche": "Due modi di vivere gli incontri, un'unica applicazione: scegliete voi il vostro lato dello schermo.", "titreIA": "Conversare con personaggi immaginari", "texteIA": "Gli utenti ne immaginano la personalità e l'aspetto, dalla testa ai piedi. Le conversazioni sono generate automaticamente da un'intelligenza artificiale: le sue risposte sono di fantasia e non riflettono le parole del creatore.", "titreReel": "Conversare con persone reali", "texteReel": "Trovare l'amore o degli amici grazie alla messaggistica e alla ricerca di compatibilità.", "titreThemes": "Scegliete tra i 10 temi quello che fa per voi", "bientot": "Altre sezioni arriveranno col tempo.", "partage": "Se l'applicazione vi piace, parlatene intorno a voi e sui vostri social!", "enLigne": "Accedi direttamente online", "android": "Scarica per Android", "windows": "Scarica per Windows", "linux": "Scarica per Linux (.deb)", "appimage": "Altri Linux (AppImage)", "contact": "Contatto", "themes": {"gothique": "Gotico", "dentelle": "Pizzo", "cyberpunk": "Cyberpunk", "givre": "Ghiacciato", "gelee": "Gelatina", "verre-translucide": "Vetro traslucido", "laiton": "Ottone", "relief-doux": "Rilievo morbido", "onde-vapeur": "Onda vapore", "vert-encapsule": "Verde incapsulato"}}, "pt": {"libre": "O RealOrNot é desenvolvido no espírito do software livre: gratuito, sem pop-ups intrusivos nem rastreadores ocultos — apenas confirmações úteis para evitar erros.", "accroche": "Duas formas de viver encontros, uma única aplicação: escolha o seu lado do ecrã.", "titreIA": "Conversar com personagens imaginárias", "texteIA": "Os utilizadores imaginam a sua personalidade e aparência, dos pés à cabeça. As conversas são geradas automaticamente por uma inteligência artificial: as respostas são fictícias e não refletem as palavras do criador.", "titreReel": "Conversar com pessoas reais", "texteReel": "Encontre o amor ou amigos através das mensagens e da procura de compatibilidade.", "titreThemes": "Escolha entre os 10 temas o que combina consigo", "bientot": "Outras secções chegarão com o tempo.", "partage": "Se gostar da aplicação, fale dela à sua volta e nas suas redes!", "enLigne": "Aceder diretamente online", "android": "Descarregar para Android", "windows": "Descarregar para Windows", "linux": "Descarregar para Linux (.deb)", "appimage": "Outros Linux (AppImage)", "contact": "Contacto", "themes": {"gothique": "Gótico", "dentelle": "Renda", "cyberpunk": "Cyberpunk", "givre": "Gelado", "gelee": "Gelatina", "verre-translucide": "Vidro translúcido", "laiton": "Latão", "relief-doux": "Relevo suave", "onde-vapeur": "Onda vapor", "vert-encapsule": "Verde encapsulado"}}, "zh": {"libre": "RealOrNot 秉承自由软件精神开发：免费，没有烦人的弹窗，也没有隐藏的跟踪器——只有避免误操作的必要确认。", "accroche": "两种交友方式，一个应用：屏幕的哪一边，由您选择。", "titreIA": "与虚构角色聊天", "texteIA": "角色的性格和从头到脚的外貌由用户构想。对话由人工智能自动生成：其回答纯属虚构，不代表创建者的言论。", "titreReel": "与真人聊天", "texteReel": "通过私信和匹配度搜索，找到爱情或朋友。", "titreThemes": "从 10 款主题中选择适合您的一款", "bientot": "更多内容将陆续推出。", "partage": "如果您喜欢这款应用，请告诉身边的人，并分享到您的社交网络！", "enLigne": "直接在线使用", "android": "下载 Android 版", "windows": "下载 Windows 版", "linux": "下载 Linux 版 (.deb)", "appimage": "其他 Linux (AppImage)", "contact": "联系我们", "themes": {"gothique": "哥特", "dentelle": "蕾丝", "cyberpunk": "赛博朋克", "givre": "霜冻", "gelee": "果冻", "verre-translucide": "半透明玻璃", "laiton": "黄铜", "relief-doux": "柔和浮雕", "onde-vapeur": "蒸汽波", "vert-encapsule": "胶囊绿"}}, "ja": {"libre": "RealOrNot はフリーソフトウェアの精神で開発されています。無料で、邪魔なポップアップも隠れたトラッカーもありません。操作ミスを防ぐための確認だけです。", "accroche": "出会いのかたちは二つ、アプリは一つ。画面のどちら側にするかは、あなた次第です。", "titreIA": "架空のキャラクターと会話する", "texteIA": "性格も、頭からつま先までの見た目も、ユーザーが考えます。会話は人工知能が自動で生成します。その返答はフィクションであり、作成者の発言ではありません。", "titreReel": "実在の人と会話する", "texteReel": "メッセージと相性検索で、恋人や友達を見つけましょう。", "titreThemes": "10種類のテーマから、あなたに合うものを選んでください", "bientot": "今後、ほかのコーナーも追加していきます。", "partage": "アプリが気に入ったら、周りの人やSNSでぜひ紹介してください！", "enLigne": "ブラウザですぐに使う", "android": "Android版をダウンロード", "windows": "Windows版をダウンロード", "linux": "Linux版をダウンロード (.deb)", "appimage": "その他のLinux (AppImage)", "contact": "お問い合わせ", "themes": {"gothique": "ゴシック", "dentelle": "レース", "cyberpunk": "サイバーパンク", "givre": "フロスト", "gelee": "ゼリー", "verre-translucide": "半透明ガラス", "laiton": "真鍮", "relief-doux": "ソフトレリーフ", "onde-vapeur": "ヴェイパーウェイブ", "vert-encapsule": "カプセルグリーン"}}, "ko": {"libre": "RealOrNot은 자유 소프트웨어 정신으로 개발됩니다. 무료이며, 성가신 팝업이나 숨겨진 추적기가 없고 실수를 막기 위한 확인 창만 있습니다.", "accroche": "만남의 두 가지 방식, 하나의 앱: 화면의 어느 쪽에 설지 직접 선택하세요.", "titreIA": "가상의 캐릭터와 대화하기", "texteIA": "성격과 머리부터 발끝까지의 외모는 사용자가 상상해 만듭니다. 대화는 인공지능이 자동으로 생성합니다. 그 답변은 허구이며 제작자의 말이 아닙니다.", "titreReel": "실제 사람과 대화하기", "texteReel": "메시지와 궁합 검색으로 사랑이나 친구를 찾아보세요.", "titreThemes": "10가지 테마 중에서 나에게 맞는 것을 고르세요", "bientot": "앞으로 더 많은 코너가 추가됩니다.", "partage": "앱이 마음에 드시면 주변과 SNS에 알려 주세요!", "enLigne": "온라인에서 바로 사용", "android": "Android용 다운로드", "windows": "Windows용 다운로드", "linux": "Linux용 다운로드 (.deb)", "appimage": "기타 Linux (AppImage)", "contact": "문의", "themes": {"gothique": "고딕", "dentelle": "레이스", "cyberpunk": "사이버펑크", "givre": "서리", "gelee": "젤리", "verre-translucide": "반투명 유리", "laiton": "황동", "relief-doux": "부드러운 부조", "onde-vapeur": "베이퍼웨이브", "vert-encapsule": "캡슐 그린"}}, "ar": {"libre": "يُطوَّر RealOrNot بروح البرمجيات الحرة: مجاني، بلا نوافذ منبثقة مزعجة ولا أدوات تتبع مخفية، فقط رسائل تأكيد مفيدة لتجنب الأخطاء.", "accroche": "طريقتان للتعارف في تطبيق واحد: أنتم من يختار جانبه من الشاشة.", "titreIA": "محادثة شخصيات خيالية", "texteIA": "يتخيّل المستخدمون شخصيتها ومظهرها من الرأس إلى القدمين. أما المحادثات فيولّدها الذكاء الاصطناعي تلقائياً: ردوده خيالية ولا تعبّر عن كلام منشئ الشخصية.", "titreReel": "محادثة أشخاص حقيقيين", "texteReel": "ابحثوا عن الحب أو الأصدقاء عبر المراسلة والبحث عن التوافق.", "titreThemes": "اختاروا من بين 10 سمات ما يناسبكم", "bientot": "ستُضاف أقسام أخرى مع مرور الوقت.", "partage": "إذا أعجبكم التطبيق، فتحدثوا عنه مع من حولكم وعلى شبكاتكم!", "enLigne": "الاستخدام مباشرة عبر الإنترنت", "android": "تنزيل لأندرويد", "windows": "تنزيل لويندوز", "linux": "تنزيل للينكس (.deb)", "appimage": "توزيعات لينكس أخرى (AppImage)", "contact": "اتصل بنا", "themes": {"gothique": "قوطي", "dentelle": "دانتيل", "cyberpunk": "سايبربانك", "givre": "متجمد", "gelee": "هلام", "verre-translucide": "زجاج شبه شفاف", "laiton": "نحاس أصفر", "relief-doux": "نقش ناعم", "onde-vapeur": "موجة البخار", "vert-encapsule": "أخضر مغلف"}}};
+    const langues = { fr: 'Français', en: 'English', es: 'Español', de: 'Deutsch', it: 'Italiano', pt: 'Português', zh: '中文', ja: '日本語', ko: '한국어', ar: 'العربية' };
+    const liste = document.createElement('select');
+    liste.id = 'choix-langue';
+    liste.setAttribute('aria-label', 'Langue / Language');
+    Object.entries(langues).forEach(([code, nom]) => liste.add(new Option(nom, code)));
+    document.querySelector('.barre-haut').prepend(liste);
+    const traduire = (code) => {
+        const t = textes[code];
+        const ecrire = (el, texte) => { if (el) (el.querySelector('strong, span') || el).textContent = texte; };
+        const un = (s) => document.querySelector(s);
+        ecrire(un('.hero .phrase-libre'), t.libre);
+        ecrire(un('.hero .accroche'), t.accroche);
+        const titres = document.querySelectorAll('.presentation h2');
+        const paragraphes = document.querySelectorAll('.presentation p');
+        ecrire(titres[0], t.titreIA); ecrire(paragraphes[0], t.texteIA);
+        ecrire(titres[1], t.titreReel); ecrire(paragraphes[1], t.texteReel);
+        ecrire(un('.themes-vitrine h2'), t.titreThemes);
+        ecrire(un('.themes-vitrine footer'), t.bientot);
+        ecrire(un('.partage'), t.partage);
+        ecrire(un('#menu-burger a:not([id]):not([href^="mailto"])'), t.enLigne);
+        ['android', 'windows', 'linux', 'appimage'].forEach((p) => ecrire(un('#lien-' + p), t[p]));
+        ecrire(un('#menu-burger a[href^="mailto"]'), t.contact);
+        document.querySelectorAll('.theme-vignette').forEach((v) => {
+            const theme = v.querySelector('img').getAttribute('src').replace(/^.*\/coque-|\.webp.*$/g, '');
+            if (t.themes[theme]) v.querySelector('span').textContent = t.themes[theme];
+        });
+        document.documentElement.lang = code;
+        document.querySelectorAll('main, #menu-burger').forEach((el) => { el.dir = code === 'ar' ? 'rtl' : 'ltr'; });
+        liste.value = code;
+    };
+    let langue = '';
+    try { langue = localStorage.getItem('vitrine-langue') || ''; } catch (e) { /* pas de mémoire */ }
+    if (!textes[langue]) langue = (navigator.language || 'en').slice(0, 2).toLowerCase();
+    if (!textes[langue]) langue = 'en';
+    traduire(langue);
+    liste.addEventListener('change', () => {
+        traduire(liste.value);
+        try { localStorage.setItem('vitrine-langue', liste.value); } catch (e) { /* tant pis */ }
+    });
+</script>
+<!-- <<< vitrine-langues -->
 </body>
 </html>

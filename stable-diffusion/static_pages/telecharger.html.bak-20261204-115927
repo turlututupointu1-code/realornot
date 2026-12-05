@@ -1,0 +1,465 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>RealOrNot</title>
+<link rel="icon" href="/telecharger/icon.png">
+<style>
+    :root {
+        --fond: #ffffff;
+        --carte: #f4f4f7;
+        --accent: #e0447f;
+        --texte: #1c1d22;
+        --texte-attenue: #6b6d78;
+    }
+    * { box-sizing: border-box; }
+    body {
+        margin: 0;
+        background: var(--fond);
+        color: var(--texte);
+        font-family: -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+    }
+
+    /* Menu burger - contient les téléchargements (voir spec_page_vitrine.md,
+       "les téléchargements passent dans un menu burger"), pas visible sur la
+       page principale, qui devient une vitrine de présentation. */
+    .barre-haut {
+        position: sticky;
+        top: 0;
+        display: flex;
+        justify-content: flex-end;
+        padding: 16px 20px;
+        background: var(--fond);
+        z-index: 10;
+    }
+    #bouton-burger {
+        background: none;
+        border: none;
+        color: var(--texte);
+        font-size: 1.6em;
+        cursor: pointer;
+        line-height: 1;
+        padding: 4px 8px;
+    }
+    #menu-burger {
+        position: fixed;
+        top: 0;
+        right: 0;
+        height: 100%;
+        width: 260px;
+        max-width: 80vw;
+        background: var(--carte);
+        box-shadow: -8px 0 24px rgba(0,0,0,0.4);
+        display: flex;
+        flex-direction: column;
+        padding: 70px 24px 24px;
+        gap: 4px;
+        transform: translateX(100%);
+        transition: transform 0.25s ease;
+        z-index: 20;
+    }
+    #menu-burger.ouvert {
+        transform: translateX(0);
+    }
+    #menu-burger a {
+        color: var(--texte);
+        text-decoration: none;
+        padding: 14px 4px;
+        border-bottom: 1px solid rgba(0,0,0,0.1);
+    }
+    #fond-menu {
+        display: none;
+        position: fixed;
+        inset: 0;
+        background: rgba(0,0,0,0.5);
+        z-index: 15;
+    }
+    #fond-menu.ouvert {
+        display: block;
+    }
+
+    main {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        padding: 20px 20px 100px;
+    }
+
+    .hero {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        text-align: center;
+        max-width: 560px;
+        margin-bottom: 70px;
+    }
+    .hero img {
+        width: 110px;
+        height: 110px;
+        border-radius: 24px;
+        margin-bottom: 20px;
+        box-shadow: 0 10px 28px rgba(0,0,0,0.45);
+    }
+    .hero h1 {
+        margin: 0 0 10px;
+        font-size: 2.4em;
+    }
+    .hero p {
+        margin: 0;
+        color: var(--texte-attenue);
+        font-size: 1.05em;
+        line-height: 1.5;
+    }
+
+    section {
+        width: 100%;
+        max-width: 720px;
+        margin-bottom: 70px;
+    }
+    section h2 {
+        text-align: center;
+        margin: 0 0 20px;
+        font-size: 1.5em;
+    }
+    .presentation p {
+        line-height: 1.6;
+        font-size: 1.05em;
+    }
+    .presentation .libre {
+        color: var(--texte-attenue);
+        font-size: 0.95em;
+        margin-top: 24px;
+        padding-top: 20px;
+        border-top: 1px solid rgba(0,0,0,0.1);
+    }
+
+    .themes {
+        display: flex;
+        flex-direction: row;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 24px;
+    }
+    .theme-vignette {
+        text-align: center;
+    }
+    .theme-vignette img {
+        width: 200px;
+        height: 200px;
+        object-fit: cover;
+        border-radius: 20px;
+        display: block;
+        margin-bottom: 10px;
+        box-shadow: 0 8px 20px rgba(0,0,0,0.4);
+    }
+    .theme-vignette span {
+        font-size: 0.9em;
+        color: var(--texte-attenue);
+    }
+
+    footer {
+        text-align: center;
+        color: var(--texte-attenue);
+        font-size: 0.85em;
+        padding-bottom: 20px;
+    }
+
+
+    /* >>> vitrine-survol */
+    .deux-coques { position: relative; width: 200px; aspect-ratio: 580 / 883; margin-bottom: 10px; }
+    .theme-vignette .deux-coques img {
+        position: absolute; inset: 0; width: 100%; height: 100%; margin: 0;
+        object-fit: contain; border-radius: 0; box-shadow: none; transition: opacity 0.3s;
+    }
+    .theme-vignette .deux-coques img.dos { opacity: 0; }
+    .theme-vignette:hover img.dos, .theme-vignette:focus img.dos { opacity: 1; }
+    .theme-vignette:hover .deux-coques img:not(.dos), .theme-vignette:focus .deux-coques img:not(.dos) { opacity: 0; }
+</style>
+</head>
+<body>
+    <div class="barre-haut">
+        <button id="bouton-burger" aria-label="Menu">☰</button>
+    </div>
+
+    <div id="fond-menu"></div>
+    <nav id="menu-burger">
+        <a href="https://192.168.1.44:5173">Accéder directement en ligne</a>
+        <a id="lien-android" href="#">Télécharger pour Android</a>
+        <a id="lien-windows" href="#">Télécharger pour Windows</a>
+        <a id="lien-linux" href="#">Télécharger pour Linux (.deb)</a>
+        <a id="lien-appimage" href="#">Autres Linux (AppImage)</a>
+        <a href="mailto:turlututupointu3@gmail.com">Contact</a>
+    </nav>
+
+    <main>
+        <div class="hero">
+            <img src="/telecharger/icon.png" alt="">
+            <h1>RealOrNot</h1>
+            <p class="phrase-libre">RealOrNot est développé dans l'esprit du logiciel libre : gratuit, sans popups intrusifs ni traqueurs cachés — juste des confirmations utiles pour éviter les erreurs.</p>
+            <p class="accroche"><strong>Deux façons de vivre des rencontres, une seule application : à vous de choisir votre côté de l'écran.</strong></p>
+        </div>
+
+        <section class="presentation">
+            <h2>Converser avec des personnages imaginaires</h2>
+            <p>Les utilisateurs imaginent leur personnalité et leur apparence, des pieds à la tête. Les conversations, elles, sont générées automatiquement par une intelligence artificielle : ses réponses sont fictives et ne reflètent pas les propos du créateur.</p>
+            <h2>Converser avec des personnes réelles</h2>
+            <p>Trouver l'amour ou des amis grâce à la messagerie et à sa recherche de compatibilité.</p>
+        </section>
+
+        <section class="themes-vitrine">
+            <h2>Choisissez parmi les 10 thèmes celui qui vous correspond</h2>
+            <footer>D'autres sections arriveront au fil du temps.</footer>
+            <div class="themes">
+                <div class="theme-vignette" tabindex="0">
+                    <div class="deux-coques">
+                        <img src="/telecharger/coque-dentelle.webp" alt="Dentelle">
+                        <img class="dos" src="/telecharger/coque2-dentelle.webp" alt="Dentelle, côté personne réelle">
+                    </div>
+                    <span>Dentelle</span>
+                </div>
+                <div class="theme-vignette" tabindex="0">
+                    <div class="deux-coques">
+                        <img src="/telecharger/coque-gothique.webp" alt="Gothique">
+                        <img class="dos" src="/telecharger/coque2-gothique.webp" alt="Gothique, côté personne réelle">
+                    </div>
+                    <span>Gothique</span>
+                </div>
+                <div class="theme-vignette" tabindex="0">
+                    <div class="deux-coques">
+                        <img src="/telecharger/coque-cyberpunk.webp" alt="Cyberpunk">
+                        <img class="dos" src="/telecharger/coque2-cyberpunk.webp" alt="Cyberpunk, côté personne réelle">
+                    </div>
+                    <span>Cyberpunk</span>
+                </div>
+                <div class="theme-vignette" tabindex="0">
+                    <div class="deux-coques">
+                        <img src="/telecharger/coque-givre.webp" alt="Givre">
+                        <img class="dos" src="/telecharger/coque2-givre.webp" alt="Givre, côté personne réelle">
+                    </div>
+                    <span>Givre</span>
+                </div>
+                <div class="theme-vignette" tabindex="0">
+                    <div class="deux-coques">
+                        <img src="/telecharger/coque-gelee.webp" alt="Gelée">
+                        <img class="dos" src="/telecharger/coque2-gelee.webp" alt="Gelée, côté personne réelle">
+                    </div>
+                    <span>Gelée</span>
+                </div>
+                <div class="theme-vignette" tabindex="0">
+                    <div class="deux-coques">
+                        <img src="/telecharger/coque-laiton.webp" alt="Laiton">
+                        <img class="dos" src="/telecharger/coque2-laiton.webp" alt="Laiton, côté personne réelle">
+                    </div>
+                    <span>Laiton</span>
+                </div>
+                <div class="theme-vignette" tabindex="0">
+                    <div class="deux-coques">
+                        <img src="/telecharger/coque-onde-vapeur.webp" alt="Onde vapeur">
+                        <img class="dos" src="/telecharger/coque2-onde-vapeur.webp" alt="Onde vapeur, côté personne réelle">
+                    </div>
+                    <span>Onde vapeur</span>
+                </div>
+                <div class="theme-vignette" tabindex="0">
+                    <div class="deux-coques">
+                        <img src="/telecharger/coque-relief-doux.webp" alt="Relief doux">
+                        <img class="dos" src="/telecharger/coque2-relief-doux.webp" alt="Relief doux, côté personne réelle">
+                    </div>
+                    <span>Relief doux</span>
+                </div>
+                <div class="theme-vignette" tabindex="0">
+                    <div class="deux-coques">
+                        <img src="/telecharger/coque-verre-translucide.webp" alt="Verre translucide">
+                        <img class="dos" src="/telecharger/coque2-verre-translucide.webp" alt="Verre translucide, côté personne réelle">
+                    </div>
+                    <span>Verre translucide</span>
+                </div>
+                <div class="theme-vignette" tabindex="0">
+                    <div class="deux-coques">
+                        <img src="/telecharger/coque-vert-encapsule.webp" alt="Vert encapsulé">
+                        <img class="dos" src="/telecharger/coque2-vert-encapsule.webp" alt="Vert encapsulé, côté personne réelle">
+                    </div>
+                    <span>Vert encapsulé</span>
+                </div>
+            </div>
+        </section>
+        <p class="partage">Si l'application vous plaît, parlez-en autour de vous et sur vos réseaux !</p>
+    </main>
+
+
+    <script>
+        const boutonBurger = document.getElementById('bouton-burger');
+        const menuBurger = document.getElementById('menu-burger');
+        const fondMenu = document.getElementById('fond-menu');
+
+        const fermerMenu = () => {
+            menuBurger.classList.remove('ouvert');
+            fondMenu.classList.remove('ouvert');
+        };
+        boutonBurger.addEventListener('click', () => {
+            menuBurger.classList.toggle('ouvert');
+            fondMenu.classList.toggle('ouvert');
+        });
+        fondMenu.addEventListener('click', fermerMenu);
+
+        fetch('/app/releases')
+            .then((r) => r.json())
+            .then((releases) => {
+                const lienPour = (cle) => {
+                    const derniere = (releases[cle] || [])[0];
+                    return derniere ? `/app/releases/${cle}/${encodeURIComponent(derniere.filename)}` : null;
+                };
+                [
+                    ['android', 'lien-android'],
+                    ['windows', 'lien-windows'],
+                    ['linux', 'lien-linux'],
+                    ['appimage', 'lien-appimage'],
+                ].forEach(([cle, idLien]) => {
+                    const lien = document.getElementById(idLien);
+                    const url = lienPour(cle);
+                    if (url) {
+                        lien.href = url;
+                    } else {
+                        lien.style.opacity = '0.5';
+                        lien.style.pointerEvents = 'none';
+                    }
+                });
+            })
+            .catch(() => {
+                // Liens laissés inactifs (href="#") si les versions ne peuvent pas être chargées.
+            });
+    </script>
+<!-- >>> vitrine-fond -->
+<style>
+    html { min-height: 100%; background: linear-gradient(#e9dcc3, #cdb894) fixed; }
+    body, .barre-haut { background: transparent; }
+</style>
+<script>
+    const fonds = {"dentelle": ["#e9dcc3", "#cdb894", 0], "gothique": ["#3b2a31", "#1c1318", 1], "cyberpunk": ["#2a2f52", "#151833", 1], "givre": ["#16386b", "#08193a", 1], "gelee": ["#e4dbf5", "#b7a3dd", 0], "laiton": ["#24406f", "#0f1c38", 1], "onde-vapeur": ["#4a82c4", "#24486f", 1], "relief-doux": ["#d5def0", "#9aa8cc", 0], "verre-translucide": ["#dbe8fa", "#8fb0dc", 0], "vert-encapsule": ["#cdeede", "#7dbd9e", 0]};
+    const mettreFond = (theme) => {
+        if (!fonds[theme]) return;
+        const [haut, bas, sombre] = fonds[theme];
+        const racine = document.documentElement;
+        racine.style.background = `linear-gradient(${haut}, ${bas}) fixed`;
+        racine.style.setProperty('--texte', sombre ? '#ffffff' : '#1c1d22');
+        racine.style.setProperty('--texte-attenue', sombre ? '#e3e5ee' : '#3f414b');
+        racine.style.setProperty('--carte', sombre ? bas : haut);
+    };
+    mettreFond('dentelle');
+    document.querySelectorAll('.theme-vignette').forEach((v) => {
+        const theme = v.querySelector('img').getAttribute('src').replace(/^.*\/coque-|\.webp.*$/g, '');
+        ['mouseenter', 'focus', 'click'].forEach((e) => v.addEventListener(e, () => mettreFond(theme)));
+    });
+</script>
+<!-- <<< vitrine-fond -->
+<!-- >>> vitrine-texte -->
+<style>
+    .presentation { text-align: center; }
+    .presentation h2 { margin: 30px 0 10px; }
+    .hero .phrase-libre { color: var(--texte); margin-bottom: 18px; }
+</style>
+<script>
+    // couleur du texte pour chaque fond
+    const encres = {
+        'dentelle': '#4a3020', 'gothique': '#f0d6a0', 'cyberpunk': '#6ffaf0', 'givre': '#d6ecff',
+        'gelee': '#3a2064', 'laiton': '#f5d684', 'onde-vapeur': '#ffffff', 'relief-doux': '#1f2a50',
+        'verre-translucide': '#10335e', 'vert-encapsule': '#0c402c',
+    };
+    const mettreEncre = (theme) => {
+        if (!encres[theme]) return;
+        document.documentElement.style.setProperty('--texte', encres[theme]);
+        document.documentElement.style.setProperty('--texte-attenue', encres[theme]);
+    };
+    mettreEncre('dentelle');
+    document.querySelectorAll('.theme-vignette').forEach((v) => {
+        const theme = v.querySelector('img').getAttribute('src').replace(/^.*\/coque-|\.webp.*$/g, '');
+        ['mouseenter', 'focus', 'click'].forEach((e) => v.addEventListener(e, () => mettreEncre(theme)));
+    });
+</script>
+<!-- <<< vitrine-texte -->
+<style>
+    /* vitrine-espaces */
+    .hero .phrase-libre { font-size: 0.85em; font-weight: normal; }
+    .hero .accroche { color: var(--texte); }
+    .hero, section { margin-bottom: 28px; }
+    .presentation h2 { margin: 18px 0 6px; }
+    .presentation h2:first-child { margin-top: 0; }
+    .presentation p { margin: 0; }
+</style>
+<!-- >>> vitrine-habillage -->
+<style>
+    body::before { content: ''; position: fixed; inset: 0; z-index: -1; background: var(--v-fond) center / cover no-repeat; }
+    .hero, .presentation p, section footer, .partage, .theme-vignette span, #bouton-burger {
+        background: var(--v-bg); border: var(--v-ep) solid var(--v-bord); color: var(--v-texte);
+        border-radius: 16px; --texte: var(--v-texte); --texte-attenue: var(--v-texte);
+    }
+    .hero { padding: 18px 20px; }
+    .hero .phrase-libre, .hero .accroche, .hero h1 { color: var(--v-texte); }
+    .presentation p { padding: 12px 16px; }
+    .presentation h2, .themes-vitrine h2 {
+        container-type: inline-size; width: 100%; max-width: 480px; margin-left: auto; margin-right: auto; position: relative;
+    }
+    .presentation h2 span, .themes-vitrine h2 span {
+        display: flex; align-items: center; justify-content: center; text-align: center; box-sizing: border-box;
+        min-height: calc(100cqw / var(--v-ratio, 3.5)); padding: 2cqw 12cqw; font-size: 4.8cqw; line-height: 1.2;
+        background: var(--v-barre) center / 100% 100% no-repeat; color: var(--v-titre);
+        text-shadow: 0 1px 3px var(--v-halo);
+    }
+    section footer { width: fit-content; margin: 0 auto 18px; padding: 6px 14px; }
+    .theme-vignette span { display: inline-block; padding: 3px 12px; border-radius: 12px; }
+    .partage { max-width: 560px; text-align: center; padding: 14px 18px; margin: 0 0 24px; font-weight: bold; }
+</style>
+<script>
+    const habits = {"dentelle": {"bg": "#A48860CC", "bord": "#C4A876", "texte": "#4a2f3d", "ep": "3px", "titre": ""}, "gothique": {"bg": "#6d0000", "bord": "#8a6f4f", "texte": "#ffffff", "ep": "1px", "titre": ""}, "cyberpunk": {"bg": "#0D0D1A80", "bord": "#00FFB3", "texte": "#E0FFF5", "ep": "1px", "titre": ""}, "givre": {"bg": "#0b2a5acc", "bord": "#8fd3ff", "texte": "#eaf6ff", "ep": "3px", "titre": ""}, "gelee": {"bg": "#f6ecf2e6", "bord": "#9575cd", "texte": "#4a2f3d", "ep": "3px", "titre": ""}, "laiton": {"bg": "#1f3a73e6", "bord": "#c9a96a", "texte": "#f6ecd0", "ep": "3px", "titre": ""}, "onde-vapeur": {"bg": "#4a82c4d9", "bord": "#3a4350", "texte": "#ffffff", "ep": "3px", "titre": ""}, "relief-doux": {"bg": "#b9c7e6e6", "bord": "#8a96b8", "texte": "#2f3a5a", "ep": "3px", "titre": ""}, "verre-translucide": {"bg": "#c8dcf5cc", "bord": "#6f8fc0", "texte": "#23406b", "ep": "3px", "titre": ""}, "vert-encapsule": {"bg": "#a8e0c4cc", "bord": "#6fbf9a", "texte": "#1f4a36", "ep": "3px", "titre": ""}};
+    const noms = Object.keys(habits);
+    document.querySelectorAll('.presentation h2, .themes-vitrine h2').forEach((h) => {
+        const s = document.createElement('span'); s.textContent = h.textContent; h.replaceChildren(s);
+    });
+    let courant = '';
+    const habiller = (theme) => {
+        const h = habits[theme];
+        if (!h) return;
+        courant = theme;
+        mettreFond(theme);
+        mettreEncre(theme);
+        const poser = (n, v) => document.documentElement.style.setProperty(n, v);
+        poser('--v-fond', `url('/telecharger/fond-${theme}.webp')`);
+        poser('--v-barre', `url('/telecharger/barre-${theme}.webp')`);
+        poser('--v-bg', h.bg); poser('--v-bord', h.bord); poser('--v-texte', h.texte); poser('--v-ep', h.ep);
+        // couleur des titres : celle réglée dans le thème, sinon claire ou foncée selon la barre
+        const barre = new Image();
+        barre.onload = () => {
+            if (theme !== courant) return;
+            poser('--v-ratio', barre.naturalWidth / barre.naturalHeight);
+            let clair = false;
+            try {
+                const c = document.createElement('canvas'); c.width = c.height = 8;
+                const x = c.getContext('2d');
+                x.drawImage(barre, barre.naturalWidth * 0.25, barre.naturalHeight * 0.3, barre.naturalWidth * 0.5, barre.naturalHeight * 0.4, 0, 0, 8, 8);
+                const p = x.getImageData(0, 0, 8, 8).data;
+                let somme = 0;
+                for (let i = 0; i < p.length; i += 4) somme += 0.299 * p[i] + 0.587 * p[i + 1] + 0.114 * p[i + 2];
+                clair = somme / 64 > 140;
+            } catch (e) { /* on garde le texte blanc */ }
+            const titre = h.titre || (clair ? '#1c1d22' : '#ffffff');
+            poser('--v-titre', titre);
+            const n = parseInt(titre.slice(1), 16);
+            const titreClair = ((n >> 16) * 0.299 + ((n >> 8) & 255) * 0.587 + (n & 255) * 0.114) > 140;
+            poser('--v-halo', titreClair ? '#000000cc' : '#ffffffcc');
+        };
+        barre.src = `/telecharger/barre-${theme}.webp`;
+    };
+    habiller('dentelle');
+    // défilement automatique jusqu'à ce que le visiteur touche une coque
+    let defile = null;
+    if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        defile = setInterval(() => habiller(noms[(noms.indexOf(courant) + 1) % noms.length]), 6000);
+    }
+    document.querySelectorAll('.theme-vignette').forEach((v) => {
+        const theme = v.querySelector('img').getAttribute('src').replace(/^.*\/coque-|\.webp.*$/g, '');
+        ['pointerenter', 'focus', 'click'].forEach((e) => v.addEventListener(e, () => { clearInterval(defile); habiller(theme); }));
+    });
+</script>
+<!-- <<< vitrine-habillage -->
+</body>
+</html>

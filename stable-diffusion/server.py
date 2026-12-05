@@ -833,9 +833,17 @@ def create_creation():
             return ""
         header, b64data = data_url.split(",", 1)
         image_bytes = base64.b64decode(b64data)
-        filename = f"{creation_id}{suffix}.png"
-        with open(os.path.join(CREATIONS_DIR, filename), "wb") as f:
-            f.write(image_bytes)
+        # images-webp : enregistrement en webp (qualité 90)
+        try:
+            image = Image.open(io.BytesIO(image_bytes))
+            image.load()
+            filename = f"{creation_id}{suffix}.webp"
+            image.save(os.path.join(CREATIONS_DIR, filename), format="WEBP", quality=90, method=6)
+        except Exception as e:
+            print("Conversion webp impossible, image gardée telle quelle :", e, flush=True)
+            filename = f"{creation_id}{suffix}.png"
+            with open(os.path.join(CREATIONS_DIR, filename), "wb") as f:
+                f.write(image_bytes)
         return f"/creations/{filename}"
 
     image_url = enregistrer_image(image_data_url, "")
@@ -867,7 +875,9 @@ def create_creation():
     return jsonify(creation), 201
 
 
-NOM_FICHIER_IMAGE_RE = re.compile(r"^\d+(_avatar)?\.png$")
+NOM_FICHIER_IMAGE_RE = re.compile(r"^\d+(_avatar)?\.(?:png|webp)$")
+import mimetypes
+mimetypes.add_type("image/webp", ".webp")
 
 
 @app.route("/creations/<path:filename>", methods=["GET"])
